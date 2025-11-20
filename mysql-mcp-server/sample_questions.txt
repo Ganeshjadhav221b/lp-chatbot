@@ -1,0 +1,44 @@
+# Sample Questions for MySQL MCP Client
+
+## Basic Queries
+How many users are in the database?
+Show me all tables in the database
+What is the structure of the users table?
+List all products
+
+## Filtering and Search
+Show me all products in the Electronics category
+Find users from the USA
+What products cost less than $100?
+Show me all pending orders
+
+## Aggregation
+What is the total number of orders?
+How many products do we have in each category?
+What is the average age of users?
+What is the total revenue from all orders?
+
+## Joining Tables
+Show me all orders with user names and product names
+Which users have placed orders?
+What products has john_doe ordered?
+List all orders with their status and customer email
+
+## Analytics
+Which country has the most users?
+What are the top 5 best-selling products?
+Show me users who have never placed an order
+What is the total stock value by category?
+Which products are running low on stock (less than 30 items)?
+
+## Date-based Queries
+Show me orders from the last 30 days
+When was the last time each user logged in?
+What products were created this month?
+
+## Complex Queries
+Find the average order value by country
+Which users have spent more than $500?
+What is the month-over-month growth in orders?
+Show me the order history for each user
+

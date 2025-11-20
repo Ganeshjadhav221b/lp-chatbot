@@ -1,0 +1,14 @@
+{
+    "command": "python",
+    "args": [
+        "server.py"
+    ],
+    "env": {
+        "MYSQL_HOST": "localhost",
+        "MYSQL_PORT": "3306",
+        "MYSQL_USER": "user",
+        "MYSQL_PASSWORD": "root",
+        "MYSQL_DATABASE": "lazypay"
+    }
+}
+
