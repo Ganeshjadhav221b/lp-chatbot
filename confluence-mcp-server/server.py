@@ -908,12 +908,12 @@ def load_confluence_docs_on_startup(force_reindex: bool = None):
         if force_reindex is None:
             try:
                 stats = vector_store.get_stats()
-                total_docs = stats.get('total_documents', 0)
-                if total_docs == 0:
+                total_chunks = stats.get('total_chunks', 0)
+                if total_chunks == 0:
                     logger.info("Vector store is empty - will index all pages")
                     force_reindex = True
                 else:
-                    logger.info(f"Vector store has {total_docs} documents - will skip already indexed pages")
+                    logger.info(f"Vector store has {total_chunks} chunks - will skip already indexed pages")
                     force_reindex = False
             except Exception as e:
                 logger.warning(f"Could not get vector store stats: {e}, defaulting to force_reindex=False")
