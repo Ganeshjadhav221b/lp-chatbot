@@ -128,8 +128,7 @@ PREDEFINED_QUERIES = {
                 t.dateCreated,
                 t.merchantTxnId
             FROM transactions t
-            INNER JOIN users u ON t.userAccountId = u.userId
-            WHERE u.uuid = '{user_uuid}'
+            where t.debit ='{user_uuid}' or t.credit='{user_uuid}'
             ORDER BY t.dateCreated DESC
             LIMIT {limit}
         """,
@@ -147,12 +146,13 @@ PREDEFINED_QUERIES = {
         "sql": """
             SELECT 
                 t.id,
+                t.type,
                 t.amount,
+                t.status,
                 t.dateCreated,
-                t.status
+                t.merchantTxnId
             FROM transactions t
-            INNER JOIN users u ON t.userAccountId = u.userId
-            WHERE u.uuid = '{user_uuid}' AND t.type = 'LATE_FEE'
+            where t.debit ='{user_uuid}' and t.type ='LATE_FEE'
             ORDER BY t.dateCreated DESC
             LIMIT 1
         """,

@@ -372,8 +372,7 @@ PREDEFINED_QUERIES = {
                 t.dateCreated,
                 t.merchantTxnId
             FROM transactions t
-            INNER JOIN users u ON t.userAccountId = u.userId
-            WHERE u.uuid = '{user_uuid}'
+            where t.debit ='{user_uuid}' or t.credit='{user_uuid}'
             ORDER BY t.dateCreated DESC
             LIMIT {limit}
         """,
@@ -391,12 +390,13 @@ PREDEFINED_QUERIES = {
         "sql": """
             SELECT 
                 t.id,
+                t.type,
                 t.amount,
+                t.status,
                 t.dateCreated,
-                t.status
+                t.merchantTxnId
             FROM transactions t
-            INNER JOIN users u ON t.userAccountId = u.userId
-            WHERE u.uuid = '{user_uuid}' AND t.type = 'LATE_FEE'
+            where t.debit ='{user_uuid}' and t.type ='LATE_FEE'
             ORDER BY t.dateCreated DESC
             LIMIT 1
         """,
@@ -411,10 +411,7 @@ PREDEFINED_QUERIES = {
         ],
         "sql": """
             SELECT 
-                uuid,
-                status,
-                creditLimit,
-                lpOutstanding
+                status, creditLimit
             FROM users
             WHERE uuid = '{user_uuid}'
         """,
@@ -437,31 +434,6 @@ PREDEFINED_QUERIES = {
             WHERE uuid = '{user_uuid}'
         """,
         "description": "Get user's credit limit information"
-    },
-    "payment_history": {
-        "patterns": [
-            r"(?:show|get) (?:me )?(?:my )?payment history",
-            r"last (\d+) payments?",
-            r"recent (\d+) payments?",
-            r"payment history"
-        ],
-        "sql": """
-            SELECT 
-                t.id,
-                t.type,
-                t.amount,
-                t.status,
-                t.dateCreated,
-                t.paymentMode
-            FROM transactions t
-            INNER JOIN users u ON t.userAccountId = u.userId
-            WHERE u.uuid = '{user_uuid}' 
-                AND t.type IN ('PAYMENT', 'REPAYMENT', 'EMI')
-            ORDER BY t.dateCreated DESC
-            LIMIT {limit}
-        """,
-        "description": "Get user's payment history",
-        "params": ["limit"]
     }
 }
 
