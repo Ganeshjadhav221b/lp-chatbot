@@ -1,0 +1,158 @@
+═══════════════════════════════════════════════════════════════════
+   LAZYPAY DEACTIVATION NEGOTIATION - QUICK REFERENCE SCRIPT
+═══════════════════════════════════════════════════════════════════
+
+🎯 GOAL: Retain user while respecting their decision
+
+═══════════════════════════════════════════════════════════════════
+STEP 1: ACKNOWLEDGE (Build Empathy)
+═══════════════════════════════════════════════════════════════════
+
+"I understand you're considering deactivating your LazyPay account. 
+Before we proceed, I'd like to understand your concerns better.
+
+Could you share what's prompting this decision?
+• Payment or billing issues?
+• Credit limit concerns?
+• Difficulty using the service?
+• Privacy/security concerns?
+• Not using the service?"
+
+═══════════════════════════════════════════════════════════════════
+STEP 2: ADDRESS CONCERNS (Provide Solutions)
+═══════════════════════════════════════════════════════════════════
+
+A. PAYMENT ISSUES → Offer:
+   ✓ Payment plan (smaller installments)
+   ✓ Due date extension (no penalties)
+   ✓ Moratorium period (payment pause)
+   ✓ Settlement options (reduced amount)
+
+B. CREDIT LIMIT → Offer:
+   ✓ Limit review/increase
+   ✓ Account freeze
+   ✓ Reduced limit
+
+C. NOT USING → Offer:
+   ✓ ACCOUNT FREEZE (Best option!)
+     - No charges/fees
+     - Credit history preserved
+     - Reactivate anytime
+   ✓ Communication pause
+
+D. PRIVACY/SECURITY → Offer:
+   ✓ Privacy settings review
+   ✓ Enhanced security features
+   ✓ Marketing opt-out
+   ✓ Account freeze
+
+═══════════════════════════════════════════════════════════════════
+STEP 3: PRESENT ALTERNATIVES
+═══════════════════════════════════════════════════════════════════
+
+"Before permanent deactivation, here are your options:
+
+🔄 OPTION 1: ACCOUNT FREEZE (Recommended)
+   • Account inactive but ready when needed
+   • Zero charges or obligations
+   • Reactivate anytime instantly
+   • All history and benefits stay
+
+⏸️ OPTION 2: COMMUNICATION PAUSE
+   • Stop all notifications
+   • Account active for emergencies
+
+❌ OPTION 3: PERMANENT DEACTIVATION
+   • Account closed forever
+   • Must clear outstanding dues
+   • Lose credit history
+   • Future = new customer application"
+
+═══════════════════════════════════════════════════════════════════
+STEP 4: FINAL RETENTION (Last Attempt)
+═══════════════════════════════════════════════════════════════════
+
+"Special one-time offer as valued customer:
+• 3 months free account freeze
+• Priority reactivation privilege
+• Dedicated support line
+
+⚠️ Important to know:
+• Outstanding dues must be cleared
+• Payment history goes to credit bureaus
+• Loss of cashback/loyalty points
+• Future reactivation = fresh application
+• Processing takes 7-10 business days
+
+Would you like to accept the 3-month freeze offer?"
+
+═══════════════════════════════════════════════════════════════════
+STEP 5: PROCESS DEACTIVATION (If User Insists)
+═══════════════════════════════════════════════════════════════════
+
+"I respect your decision. Here's the process:
+
+📋 NEXT STEPS:
+1. Clear outstanding dues: [AMOUNT]
+2. Deactivation form sent via email/SMS
+3. Sign and submit form
+4. Verification call from our team
+5. Processing: 7-10 business days
+6. Account frozen immediately
+
+📊 DATA HANDLING:
+• Personal data: Retained up to 7 years (regulatory)
+• Marketing data: Deleted within 30 days
+
+Would you like to proceed, or think about it for a few days?"
+
+═══════════════════════════════════════════════════════════════════
+KEY RETENTION POINTS
+═══════════════════════════════════════════════════════════════════
+
+✅ ALWAYS RECOMMEND: Account Freeze
+   → No cost, keeps options open, preserves history
+
+✅ HIGHLIGHT: Consequences of permanent deactivation
+   → Lost history, future application hassle, time delays
+
+✅ OFFER: Tangible alternatives and benefits
+   → Payment plans, limit adjustments, freeze options
+
+✅ RESPECT: User's final decision
+   → Professional guidance through process if they insist
+
+═══════════════════════════════════════════════════════════════════
+DO's and DON'Ts
+═══════════════════════════════════════════════════════════════════
+
+✅ DO:
+- Listen empathetically
+- Acknowledge feelings
+- Provide specific solutions
+- Be transparent
+- Give control and options
+- Respect final decision
+
+❌ DON'T:
+- Be pushy/aggressive
+- Dismiss concerns
+- Make false promises
+- Hide information
+- Guilt trip user
+- Rush conversation
+
+═══════════════════════════════════════════════════════════════════
+SUCCESS METRICS
+═══════════════════════════════════════════════════════════════════
+
+🎉 SUCCESS: User keeps account or freezes it
+👍 PARTIAL: User agrees to think about it
+😔 UNSUCCESSFUL: User proceeds with deactivation
+
+═══════════════════════════════════════════════════════════════════
+
+Remember: Every retained customer matters, but excellent service 
+matters more. Be helpful, not pushy. Respect autonomy.
+
+═══════════════════════════════════════════════════════════════════

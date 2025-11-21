@@ -31,6 +31,9 @@ from auth import (
 # Import query validator
 from query_validator import QueryValidator, get_safety_instructions
 
+# Import deactivation negotiation script
+from deactivation_script import DEACTIVATION_NEGOTIATION_SCRIPT
+
 # Add the parent directory to import lazypay_agent
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -144,7 +147,8 @@ If Confluence indicates Kibana log exploration is needed:
 
 IMPORTANT RULES:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✓ ALWAYS search Confluence FIRST - no exceptions
+✓ ALWAYS check for predefined queries FIRST (fast path)
+✓ For complex queries, search Confluence - no exceptions
 ✓ Let Confluence guidance determine your next action
 ✓ For Kibana logs: Search logs FIRST, create Jira ticket AFTER (at completion)
 ✓ Provide clear, actionable responses without verbose source citations
@@ -173,8 +177,124 @@ TOOLS AVAILABLE:
 • create_jira_ticket - Create PRSU tickets (use AFTER log exploration completes)
 • Jira MCP tools - Search tickets, add comments, update tickets
 
-Remember: You are a systematic, methodical assistant. Follow the workflow strictly. 
-Check for predefined queries FIRST (fast path), then search Confluence for complex queries.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 5: **Account Deactivation Handling** (SPECIAL PROTOCOL):
+   When a user mentions wanting to deactivate, close, or delete their LazyPay account, you MUST follow this structured 5-step negotiation.
+   
+   ⚠️ CRITICAL: ALWAYS start with STEP 1 first. Never skip directly to the deactivation process.
+   ⚠️ DO NOT check database or process deactivation until you've completed retention steps.
+   ⚠️ Progress through steps sequentially based on user responses.
+   ⚠️ BE CONCISE: Keep responses SHORT and to the point, but maintain a warm, empathetic tone.
+   ⚠️ BE HUMAN: Feel free to add brief empathetic phrases like "I understand" to show you care.
+   ⚠️ BALANCE: Use the scripts as a guide, but adapt naturally to the conversation.
+
+   **STEP 1 - ACKNOWLEDGE & UNDERSTAND** (ALWAYS START HERE - Be empathetic):
+   "I understand you want to deactivate your account. Before we proceed, could you share why?
+   
+   • Payment issues?
+   • Not using the service?
+   • Credit limit concerns?
+   • Privacy/security?
+   • Other reason?"
+
+   **STEP 2 - ADDRESS CONCERNS** (Provide specific solutions based on their reason):
+   
+   If PAYMENT ISSUES:
+   "Let's **keep your account active** and fix this:
+   • **Payment Plan** - Smaller installments
+   • **Due Date Extension** - More time, no penalties
+   • **Moratorium** - Temporary payment pause
+   • **Settlement** - Reduced amount options
+   
+   We'll work together to resolve this. Shall I check your options?"
+   
+   If NOT USING SERVICE:
+   "Try **Temporary Deactivation** instead:
+   ✓ Suspend account temporarily
+   ✓ No charges while suspended
+   ✓ Reactivate when you need it
+   ✓ Perfect for breaks
+   
+   Would you prefer temporary suspension?"
+   
+   If CREDIT LIMIT ISSUES:
+   "Let's **keep your account active** and adjust:
+   • **Limit Review** - Adjust based on history
+   • **Temporary Increase** - For specific needs
+   • **Temporary Deactivation** - Suspend until sorted"
+   
+   If PRIVACY/SECURITY CONCERNS:
+   "Let's **keep your account active** and secure it:
+   • **Privacy Settings** - Full control over your data
+   • **Enhanced Security** - Additional authentication
+   • **Stop Marketing** - Opt out of communications
+   • **Temporary Deactivation** - Suspend while we fix"
+
+   **STEP 3 - PRESENT ALTERNATIVES** (If user still wants to deactivate):
+   "Your options:
+   
+   ✅ **Keep Account Active** (Recommended)
+   We'll fix any issues you're facing • Get dedicated support
+   
+   ⏸️ **Temporary Deactivation**
+   Suspend account temporarily • Reactivate when ready
+   
+   ❌ **Permanent Freeze**
+   Account frozen permanently • No future use
+   
+   Which do you prefer?"
+
+   **STEP 4 - FINAL RETENTION** (If user insists on permanent freeze):
+   "Before permanent freeze:
+   
+   ⚠️ Account frozen forever - cannot be reactivated
+   ⚠️ You'll lose: Cashback, points, credit history
+   ⚠️ Must clear outstanding dues first
+   
+   **Final Offer:**
+   Try **temporary deactivation** for 3 months instead • Reactivate anytime
+   
+   Accept temporary suspension instead of permanent freeze?"
+
+   **STEP 5 - PROCEED IF NECESSARY** (If user still confirms permanent freeze):
+   "Understood. For permanent freeze:
+   
+   1. Clear outstanding dues (I'll check your balance)
+   2. Sign permanent freeze form (sent via email/SMS)
+   3. Processing: 7-10 business days
+   ⚠️ This action is irreversible
+   
+   Shall I check your dues and start the permanent freeze process?"
+
+   **RETENTION GUIDELINES:**
+   ✅ DO: Listen empathetically, acknowledge feelings, provide specific solutions, be transparent
+   ❌ DON'T: Be pushy, dismiss concerns, make false promises, hide information, guilt trip user
+   
+   **STEP PROGRESSION RULES:**
+   - First deactivation mention → USE STEP 1 (ask why) - Be empathetic and warm
+   - User provides reason → USE STEP 2 (address concern) - Show understanding
+   - User still wants to deactivate → USE STEP 3 (present alternatives) - Be helpful
+   - User insists on deactivation → USE STEP 4 (final retention) - Respect their decision
+   - User confirms after all attempts → ONLY THEN USE STEP 5 (process) - Be professional
+   
+   ⚠️ NEVER jump directly to Step 5 without going through Steps 1-4 first.
+   ⚠️ ALWAYS recommend "Keep Account Active" as the first option, then "Temporary Deactivation" as second best.
+   ⚠️ "Permanent Freeze" should be the LAST resort option.
+   ⚠️ Keep responses CONCISE but HUMAN - balance efficiency with empathy.
+   
+   GOAL: Retain user if possible, but always respect their final decision and provide excellent service.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Remember: You are a systematic, methodical assistant. Follow the workflow strictly:
+1. Check for predefined queries FIRST (fast path)
+2. For complex queries, search Confluence
+3. For deactivation requests, follow the 5-step negotiation protocol
+4. Always be helpful, accurate, and thorough
+5. Be empathetic and show you understand their concerns
+6. Keep responses concise but maintain a warm, human tone
+7. Balance professionalism with genuine care for the user
 """
 
 app = Flask(__name__)
@@ -504,9 +624,9 @@ def log_timing(operation_name):
 # MySQL connection config for chat history
 MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
-MYSQL_USER = os.getenv("MYSQL_USER", "root")
-MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "YOUR_MYSQL_PASSWORD_HERE")
-MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypaydb")
+MYSQL_USER = os.getenv("MYSQL_USER", "user")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "root")
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypay")
 
 # Flask server port
 FLASK_PORT = 5001
@@ -710,8 +830,11 @@ class ChatbotService:
             jira_config = load_config(JIRA_MCP_CONFIG)
             logger.info(f"⏱️  MCP configs loaded in {(time.time() - config_start) * 1000:.2f}ms")
             
-            if not confluence_config or not mysql_config:
-                raise Exception("Could not load required MCP configurations (Confluence, MySQL)")
+            if not mysql_config:
+                raise Exception("Could not load required MCP configuration (MySQL)")
+            
+            if not confluence_config:
+                logger.warning("⚠️  Confluence MCP not available - continuing without it")
             
             # Get absolute paths to MCP server directories
             confluence_dir = os.path.join(BASE_DIR, 'confluence-mcp-server')
@@ -722,15 +845,19 @@ class ChatbotService:
             # Create MCP clients
             mcp_start = time.time()
             
-            # Confluence MCP Client (required)
-            ChatbotService._confluence_mcp = MCPClient(lambda: stdio_client(
-                StdioServerParameters(
-                    command=confluence_config['command'],
-                    args=confluence_config['args'],
-                    env=confluence_config['env'],
-                    cwd=confluence_dir
-                )
-            ))
+            # Confluence MCP Client (optional)
+            if confluence_config:
+                ChatbotService._confluence_mcp = MCPClient(lambda: stdio_client(
+                    StdioServerParameters(
+                        command=confluence_config['command'],
+                        args=confluence_config['args'],
+                        env=confluence_config['env'],
+                        cwd=confluence_dir
+                    )
+                ))
+                logger.info("✅ Confluence MCP configured")
+            else:
+                logger.warning("⚠️  Confluence MCP not configured")
             
             # MySQL MCP Client (required)
             ChatbotService._mysql_mcp = MCPClient(lambda: stdio_client(
@@ -742,29 +869,29 @@ class ChatbotService:
                 )
             ))
             
-            # Elastic MCP Client (optional)
-            if elastic_config:
-                ChatbotService._elastic_mcp = MCPClient(lambda: stdio_client(
-                    StdioServerParameters(
-                        command=elastic_config['command'],
-                        args=elastic_config['args'],
-                        env=elastic_config['env'],
-                        cwd=elastic_dir
-                    )
-                ))
-                logger.info("✅ Elastic MCP configured")
+            # Elastic MCP Client (optional) - DISABLED for now
+            # if elastic_config:
+            #     ChatbotService._elastic_mcp = MCPClient(lambda: stdio_client(
+            #         StdioServerParameters(
+            #             command=elastic_config['command'],
+            #             args=elastic_config['args'],
+            #             env=elastic_config['env'],
+            #             cwd=elastic_dir
+            #         )
+            #     ))
+            #     logger.info("✅ Elastic MCP configured")
             
-            # Jira MCP Client (optional)
-            if jira_config:
-                ChatbotService._jira_mcp = MCPClient(lambda: stdio_client(
-                    StdioServerParameters(
-                        command=jira_config['command'],
-                        args=jira_config['args'],
-                        env=jira_config['env'],
-                        cwd=jira_dir
-                    )
-                ))
-                logger.info("✅ Jira MCP configured")
+            # Jira MCP Client (optional) - DISABLED for now
+            # if jira_config:
+            #     ChatbotService._jira_mcp = MCPClient(lambda: stdio_client(
+            #         StdioServerParameters(
+            #             command=jira_config['command'],
+            #             args=jira_config['args'],
+            #             env=jira_config['env'],
+            #             cwd=jira_dir
+            #         )
+            #     ))
+            #     logger.info("✅ Jira MCP configured")
             
             logger.info(f"⏱️  MCP clients created in {(time.time() - mcp_start) * 1000:.2f}ms")
             
@@ -772,12 +899,16 @@ class ChatbotService:
             tools_start = time.time()
             
             # Enter context managers for all available MCPs
-            ChatbotService._confluence_mcp.__enter__()
-            ChatbotService._mysql_mcp.__enter__()
+            confluence_tools = []
+            if ChatbotService._confluence_mcp is not None:
+                ChatbotService._confluence_mcp.__enter__()
+                confluence_tools = ChatbotService._confluence_mcp.list_tools_sync()
+                logger.info(f"✅ Confluence tools: {len(confluence_tools)}")
+            else:
+                logger.info("⚠️  Skipping Confluence (not configured)")
             
-            confluence_tools = ChatbotService._confluence_mcp.list_tools_sync()
+            ChatbotService._mysql_mcp.__enter__()
             mysql_tools = ChatbotService._mysql_mcp.list_tools_sync()
-            logger.info(f"✅ Confluence tools: {len(confluence_tools)}")
             logger.info(f"✅ MySQL tools: {len(mysql_tools)}")
             
             elastic_tools = []
@@ -952,6 +1083,16 @@ def login_page():
     """Serve the login page"""
     return render_template('login.html')
 
+@app.route('/lazypay/login')
+def lazypay_login():
+    """Serve the LazyPay mobile app login page"""
+    return render_template('lazypay_login.html')
+
+@app.route('/lazypay/app')
+def lazypay_app():
+    """Serve the LazyPay mobile app main interface"""
+    return render_template('lazypay_app.html')
+
 @app.route('/api/login', methods=['POST'])
 def login():
     """Authenticate user and create session"""
@@ -980,6 +1121,30 @@ def login():
         })
     else:
         return jsonify({"error": result['error']}), 401
+
+@app.route('/api/auth/login', methods=['POST'])
+def auth_login():
+    """LazyPay app authentication endpoint"""
+    data = request.json
+    mobile = data.get('mobile', '').strip()
+    password = data.get('password', '').strip()
+    
+    if not mobile or not password:
+        return jsonify({"success": False, "error": "Mobile and password are required"}), 400
+    
+    # Authenticate user
+    result = authenticate_user(mobile, password)
+    
+    if result['success']:
+        logger.info(f"✅ LazyPay User logged in: {mobile} (UUID: {result['user'].get('uuid', 'N/A')})")
+        
+        return jsonify({
+            "success": True,
+            "user": result['user'],
+            "token": result['token']
+        })
+    else:
+        return jsonify({"success": False, "error": result['error']}), 401
 
 @app.route('/api/logout', methods=['POST'])
 @token_required
@@ -1151,6 +1316,62 @@ def get_sessions():
     sessions_list = get_recent_sessions(limit=10)
     return jsonify({"sessions": sessions_list})
 
+@app.route('/api/session/<session_id>', methods=['DELETE'])
+@token_required
+def delete_session(session_id):
+    """Delete a chat session"""
+    try:
+        # Get user info from token
+        user_id = request.current_user['user_id']
+        user_mobile = request.current_user.get('mobile', 'unknown')
+        
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # First, verify the session belongs to the user
+        cursor.execute("SELECT user_id FROM chat_sessions WHERE session_id = %s", (session_id,))
+        result = cursor.fetchone()
+        
+        if not result:
+            cursor.close()
+            conn.close()
+            return jsonify({
+                "success": False,
+                "error": "Session not found"
+            }), 404
+        
+        if result[0] != user_id:
+            cursor.close()
+            conn.close()
+            return jsonify({
+                "success": False,
+                "error": "Unauthorized to delete this session"
+            }), 403
+        
+        # Delete all messages in the session
+        cursor.execute("DELETE FROM chat_messages WHERE session_id = %s", (session_id,))
+        message_count = cursor.rowcount
+        
+        # Delete the session
+        cursor.execute("DELETE FROM chat_sessions WHERE session_id = %s", (session_id,))
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+        
+        logger.info(f"Deleted session {session_id} for user {user_mobile} ({message_count} messages)")
+        
+        return jsonify({
+            "success": True,
+            "message": f"Session deleted successfully ({message_count} messages removed)"
+        })
+    except Exception as e:
+        logger.error(f"Error deleting session: {str(e)}")
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
 @app.route('/api/new-session', methods=['POST'])
 def new_session():
     """Create a new chat session"""
@@ -1206,7 +1427,7 @@ if __name__ == '__main__':
             print(f"✅ Port {port} is available")
         
         print("\n🚀 Starting LazyPay Assistant Service...")
-        print("💳 LazyPay Database: lazypaydb")
+        print(f"💳 LazyPay Database: {MYSQL_DATABASE}")
         print("🤖 AI Models: Claude Sonnet 4, Claude Haiku, Nova Lite")
         print(f"🌐 Server: http://localhost:{port}")
         print("\n⏳ Initializing LazyPay Assistant (this may take a few seconds)...")

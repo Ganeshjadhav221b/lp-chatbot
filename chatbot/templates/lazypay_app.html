@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LazyPay - Easy Payments</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lazypay.css') }}">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='images/lazypaylogo.png') }}" alt="LazyPay" class="logo-img">
+                <span>LAZYPAY</span>
+            </div>
+            <button class="help-btn" onclick="showPage('help')">
+                <i class="far fa-question-circle"></i> Help
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Home Page -->
+            <div class="page active" id="homePage">
+                <!-- Service Cards -->
+                <div class="service-cards">
+                    <div class="service-card purple">
+                        <h3>Paylater</h3>
+                        <p>Easy, one-tap payments</p>
+                        <div class="icon">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                    </div>
+                    <div class="service-card green">
+                        <h3>XpressLoan</h3>
+                        <p>Instant loans upto ₹5 lakhs</p>
+                        <div class="icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Track Progress Section -->
+                <div class="section-title">Track your progress</div>
+
+                <!-- Paylater Card -->
+                <div class="progress-card">
+                    <div class="card-header">
+                        <div class="card-icon purple-bg">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <span class="card-label">PAYLATER</span>
+                    </div>
+                    <h3 class="card-title">Got bigger spends?</h3>
+                    <p class="card-subtitle">Finish KYC to pay in EMIs</p>
+                    <button class="action-btn">
+                        Unlock EMI payments
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <div class="card-indicator">
+                        <span class="dot active"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                    <div class="card-image">
+                        <div class="profile-badges">
+                            <div class="badge badge-pink">S</div>
+                            <div class="badge badge-blue">N</div>
+                        </div>
+                        <i class="fas fa-search" style="font-size: 40px; color: #FFB3BA;"></i>
+                    </div>
+                </div>
+
+                <!-- XpressLoan Card -->
+                <div class="xpress-card">
+                    <div class="xpress-header">
+                        <i class="fas fa-bolt"></i>
+                        <span>XPRESSLOAN</span>
+                    </div>
+                    <h2 class="xpress-title">Instant cash for all<br>your needs</h2>
+                    <div class="amount-display">
+                        <span class="currency">₹</span>3,80,000
+                    </div>
+                    <p class="xpress-subtitle">
+                        <i class="fas fa-check-circle"></i>
+                        Straight to your bank account
+                    </p>
+                    <button class="withdraw-btn">
+                        Withdraw now
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <div class="card-indicator">
+                        <span class="dot active"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dues Page -->
+            <div class="page" id="duesPage">
+                <div class="page-header">
+                    <h1>Your Dues</h1>
+                </div>
+                <div class="dues-content">
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <h2>All Clear!</h2>
+                        <p>You have no pending dues</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Payment History</h3>
+                        <div class="history-item">
+                            <div>
+                                <div class="history-date">Nov 15, 2024</div>
+                                <div class="history-desc">Paylater Payment</div>
+                            </div>
+                            <div class="history-amount">₹2,500</div>
+                        </div>
+                        <div class="history-item">
+                            <div>
+                                <div class="history-date">Oct 28, 2024</div>
+                                <div class="history-desc">XpressLoan EMI</div>
+                            </div>
+                            <div class="history-amount">₹5,000</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div class="page" id="profilePage">
+                <div class="page-header">
+                    <h1>Profile</h1>
+                </div>
+                <div class="profile-content">
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h2>John Doe</h2>
+                        <p>+91 98765 43210</p>
+                        <p>john.doe@example.com</p>
+                    </div>
+                    <div class="profile-menu">
+                        <div class="menu-item">
+                            <i class="fas fa-id-card"></i>
+                            <span>KYC Status</span>
+                            <span class="badge-status verified">Verified</span>
+                        </div>
+                        <div class="menu-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Security Settings</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="menu-item">
+                            <i class="fas fa-bell"></i>
+                            <span>Notifications</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="menu-item">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Terms & Conditions</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="menu-item">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Page -->
+            <div class="page" id="helpPage">
+                <div class="page-header">
+                    <h1>Help & Support</h1>
+                </div>
+                <div class="help-content">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search for help...">
+                    </div>
+                    <div class="help-categories">
+                        <div class="help-card">
+                            <i class="fas fa-comments"></i>
+                            <h3>FAQs</h3>
+                            <p>Find answers to common questions</p>
+                        </div>
+                        <div class="help-card">
+                            <i class="fas fa-phone"></i>
+                            <h3>Contact Us</h3>
+                            <p>Get in touch with support</p>
+                        </div>
+                        <div class="help-card">
+                            <i class="fas fa-envelope"></i>
+                            <h3>Email Support</h3>
+                            <p>support@lazypay.com</p>
+                        </div>
+                        <div class="help-card">
+                            <i class="fas fa-book"></i>
+                            <h3>User Guide</h3>
+                            <p>Learn how to use LazyPay</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" onclick="showPage('home')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-btn" onclick="showPage('dues')">
+                <i class="fas fa-receipt"></i>
+                <span>Dues</span>
+            </button>
+            <button class="nav-btn" onclick="showPage('profile')">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-header">
+            <div class="chat-header-left">
+                <div class="chat-avatar">
+                    <img src="{{ url_for('static', filename='images/chat bot.png') }}" alt="Bot" class="chat-header-avatar-img">
+                </div>
+                <div class="chat-header-info">
+                    <div class="chat-title">LazyPay Assistant</div>
+                    <div class="chat-status">
+                        <span class="status-dot"></span>
+                        Online
+                    </div>
+                </div>
+            </div>
+            <button class="chat-close-btn" onclick="toggleChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <!-- Chat Tabs -->
+        <div class="chat-tabs">
+            <button class="chat-tab active" onclick="switchChatTab('current')">
+                <i class="fas fa-comment-dots"></i> Current Chat
+            </button>
+            <button class="chat-tab" onclick="switchChatTab('history')">
+                <i class="fas fa-history"></i> Past Queries
+            </button>
+            <button class="new-chat-btn" onclick="startNewChat()" title="Start new chat">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        
+        <!-- Current Chat Messages -->
+        <div class="chat-messages active" id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="message-text">
+                        Hi! 👋 I'm your LazyPay Assistant. How can I help you today?
+                    </div>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+            
+            <div class="quick-replies">
+                <button class="quick-reply-btn" onclick="sendQuickReply('Check my dues')">
+                    💰 Check my dues
+                </button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('Account balance')">
+                    💳 Account balance
+                </button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('Transaction history')">
+                    📊 Transaction history
+                </button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('KYC status')">
+                    ✅ KYC status
+                </button>
+            </div>
+        </div>
+        
+        <!-- Chat History -->
+        <div class="chat-messages" id="chatHistory" style="display: none;">
+            <div class="history-header">
+                <h3><i class="fas fa-history"></i> Past Conversations</h3>
+                <p>Your recent chat sessions</p>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- History items will be added here -->
+                <div class="empty-history">
+                    <i class="fas fa-inbox"></i>
+                    <p>No past conversations yet</p>
+                    <small>Your chat history will appear here</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input-container" id="chatInputContainer">
+            <input 
+                type="text" 
+                class="chat-input" 
+                id="chatInput" 
+                placeholder="Type your message..." 
+                onkeypress="handleChatKeyPress(event)"
+            >
+            <button class="chat-send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Floating Chat Button -->
+    <div class="chat-float-wrapper">
+        <button class="chat-float-btn" id="chatFloatBtn" onclick="toggleChat()">
+            <img src="{{ url_for('static', filename='images/chat bot.png') }}" alt="Chat" class="float-btn-img">
+        </button>
+        <span class="chat-badge">1</span>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/lazypay_backend.js') }}"></script>
+</body>
+</html>
+

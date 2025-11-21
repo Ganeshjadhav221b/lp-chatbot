@@ -1,36 +1,195 @@
+2025-11-22 00:55:29 - [INFO] - 🔪 Killed process 8198 using port 5001
+2025-11-22 00:55:29 - [INFO] - ================================================================================
+2025-11-22 00:55:29 - [INFO] - 🚀 CHATBOT STARTUP INITIALIZATION
+2025-11-22 00:55:29 - [INFO] - ================================================================================
+2025-11-22 00:55:29 - [INFO] - 🔧 Initializing LazyPay Agent with all MCPs...
+2025-11-22 00:55:29 - [ERROR] - Error loading config from /Users/vaibhav.manjule/Documents/heckathon/confluence-mcp-server/mcp.json: [Errno 2] No such file or directory: '/Users/vaibhav.manjule/Documents/heckathon/confluence-mcp-server/mcp.json'
+2025-11-22 00:55:29 - [INFO] - ⏱️  MCP configs loaded in 0.62ms
+2025-11-22 00:55:29 - [WARNING] - ⚠️  Confluence MCP not available - continuing without it
+2025-11-22 00:55:29 - [WARNING] - ⚠️  Confluence MCP not configured
+2025-11-22 00:55:29 - [INFO] - ⏱️  MCP clients created in 0.32ms
+2025-11-22 00:55:29 - [INFO] - ⚠️  Skipping Confluence (not configured)
 INFO:mysql-mcp-server:Connected to MySQL database: lazypay
 INFO:mysql-mcp-server:MySQL MCP Server started
 INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
-🚀 Starting MySQL Chatbot Service...
-📊 Database: lazypay
+2025-11-22 00:55:29 - [INFO] - ✅ MySQL tools: 4
+2025-11-22 00:55:29 - [INFO] - ⏱️  Total tools loaded: 5 in 306.75ms
+2025-11-22 00:55:29 - [INFO] - Found credentials in shared credentials file: ~/.aws/credentials
+2025-11-22 00:55:29 - [INFO] - Found token in environment variables.
+2025-11-22 00:55:29 - [INFO] - ⏱️  Agent created in 70.45ms
+2025-11-22 00:55:29 - [INFO] - ✅ LazyPay Agent initialization complete in 378.30ms
+2025-11-22 00:55:29 - [INFO] -    - Confluence: ✅ | MySQL: ✅ | Elastic: ⚠️ | Jira: ⚠️
+2025-11-22 00:55:29 - [INFO] - ================================================================================
+2025-11-22 00:55:29 - [INFO] - ✅ CHATBOT READY! Initialization: 378.33ms
+2025-11-22 00:55:29 - [INFO] - ⚡ All subsequent requests will use cached agent (0ms init time)
+2025-11-22 00:55:29 - [INFO] - ================================================================================
+🔍 Checking port 5001...
+✅ Port 5001 is now free
+
+🚀 Starting LazyPay Assistant Service...
+💳 LazyPay Database: lazypay
 🤖 AI Models: Claude Sonnet 4, Claude Haiku, Nova Lite
 🌐 Server: http://localhost:5001
 
-⏳ Initializing agent (this may take a few seconds)...
+⏳ Initializing LazyPay Assistant (this may take a few seconds)...
 ✅ Agent ready!
 
 Press Ctrl+C to stop the server
 
  * Serving Flask app 'app'
  * Debug mode: on
+2025-11-22 00:55:29 - [INFO] - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://192.168.1.4:5001
+2025-11-22 00:55:29 - [INFO] - [33mPress CTRL+C to quit[0m
+2025-11-22 00:55:34 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:55:34] "GET /health HTTP/1.1" 200 -
+2025-11-22 00:55:43 - [INFO] - ✅ LazyPay User logged in: 9876543210 (UUID: 114788)
+2025-11-22 00:55:43 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:55:43] "POST /api/auth/login HTTP/1.1" 200 -
+2025-11-22 00:55:43 - [INFO] - ================================================================================
+2025-11-22 00:55:43 - [INFO] - 🚀 NEW CHAT REQUEST from user: 9876543210 (UUID: 114788)
+2025-11-22 00:55:43 - [INFO] - ✅ Query validation passed for UUID: 114788
+2025-11-22 00:55:43 - [INFO] - ⏱️  DB Connection took 4.89ms
+2025-11-22 00:55:43 - [INFO] - ⏱️  Save Session took 7.17ms
+2025-11-22 00:55:43 - [INFO] - 📝 New session created: 2fe9758f-9b89-41bf-92db-142f069207f5
+2025-11-22 00:55:43 - [INFO] - ⏱️  Session handling: 7.28ms
+2025-11-22 00:55:43 - [INFO] - ⏱️  DB Connection took 8.06ms
+2025-11-22 00:55:43 - [INFO] - ⏱️  Get Session Messages took 9.01ms
+2025-11-22 00:55:43 - [INFO] - ⏱️  DB Connection took 4.78ms
+2025-11-22 00:55:43 - [INFO] - ⏱️  Save Message took 6.26ms
+2025-11-22 00:55:43 - [INFO] - 📥 Processing query: 'I want to deactivate my account...' (UUID: 114788)
+2025-11-22 00:55:43 - [INFO] - ⚡ Using cached agent (0ms)
+2025-11-22 00:55:43 - [INFO] - ⏱️  Agent initialization: 0.03ms
+2025-11-22 00:55:43 - [INFO] - 🔒 Including security constraints for UUID: 114788
+2025-11-22 00:55:43 - [INFO] - 🆔 Including user UUID in context: 114788
+2025-11-22 00:55:43 - [INFO] - Creating Strands MetricsClient
+2025-11-22 00:55:46 - [INFO] - ⏱️  Agent execution (SQL + Response): 3015.30ms
+2025-11-22 00:55:46 - [INFO] - ✅ Total query processing: 3015.63ms
+2025-11-22 00:55:46 - [INFO] - ⏱️  DB Connection took 8.34ms
+2025-11-22 00:55:46 - [INFO] - ⏱️  Save Message took 9.58ms
+2025-11-22 00:55:46 - [INFO] - 📊 TIMING BREAKDOWN:
+2025-11-22 00:55:46 - [INFO] -    • Session setup: 7.28ms
+2025-11-22 00:55:46 - [INFO] -    • Chat history retrieved: 0 messages
+2025-11-22 00:55:46 - [INFO] -    • Save user message: 6.29ms
+2025-11-22 00:55:46 - [INFO] -    • Query processing: 3015.68ms
+2025-11-22 00:55:46 - [INFO] -      - Agent init: 0.03ms
+2025-11-22 00:55:46 - [INFO] -      - Agent execution: 3015.30ms
+2025-11-22 00:55:46 - [INFO] -    • Save bot response: 9.68ms
+2025-11-22 00:55:46 - [INFO] - 🏁 TOTAL REQUEST TIME: 3048.71ms
+2025-11-22 00:55:46 - [INFO] - ================================================================================
+2025-11-22 00:55:46 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:55:46] "POST /api/chat HTTP/1.1" 200 -
+2025-11-22 00:55:49 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:55:49] "GET /lazypay/app HTTP/1.1" 200 -
+2025-11-22 00:55:49 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:55:49] "[36mGET /static/images/chat%20bot.png HTTP/1.1[0m" 304 -
+2025-11-22 00:55:49 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:55:49] "[36mGET /static/images/lazypaylogo.png HTTP/1.1[0m" 304 -
+2025-11-22 00:55:49 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:55:49] "[36mGET /static/css/lazypay.css HTTP/1.1[0m" 304 -
+2025-11-22 00:55:49 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:55:49] "[36mGET /static/js/lazypay_backend.js HTTP/1.1[0m" 304 -
+2025-11-22 00:56:25 - [INFO] - ================================================================================
+2025-11-22 00:56:25 - [INFO] - 🚀 NEW CHAT REQUEST from user: 9876543210 (UUID: 114788)
+2025-11-22 00:56:25 - [INFO] - ✅ Query validation passed for UUID: 114788
+2025-11-22 00:56:25 - [INFO] - ⏱️  DB Connection took 6.83ms
+2025-11-22 00:56:25 - [INFO] - ⏱️  Save Session took 9.51ms
+2025-11-22 00:56:25 - [INFO] - 📝 New session created: 383519d5-a7c7-486f-99bb-3ebcc7f4bf6b
+2025-11-22 00:56:25 - [INFO] - ⏱️  Session handling: 9.60ms
+2025-11-22 00:56:25 - [INFO] - ⏱️  DB Connection took 5.56ms
+2025-11-22 00:56:25 - [INFO] - ⏱️  Get Session Messages took 6.36ms
+2025-11-22 00:56:25 - [INFO] - ⏱️  DB Connection took 5.06ms
+2025-11-22 00:56:25 - [INFO] - ⏱️  Save Message took 7.12ms
+2025-11-22 00:56:25 - [INFO] - 📥 Processing query: 'mujhe apne dues bata dijiye...' (UUID: 114788)
+2025-11-22 00:56:25 - [INFO] - ⚡ Using cached agent (0ms)
+2025-11-22 00:56:25 - [INFO] - ⏱️  Agent initialization: 0.02ms
+2025-11-22 00:56:25 - [INFO] - 🔒 Including security constraints for UUID: 114788
+2025-11-22 00:56:25 - [INFO] - 🆔 Including user UUID in context: 114788
 INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-ERROR:mysql-mcp-server:Error executing query: 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'order' at line 1
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+2025-11-22 00:56:39 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:56:39] "GET /health HTTP/1.1" 200 -
 INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
 INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
 INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
 INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
-/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-g448ea8j'}
+2025-11-22 00:57:01 - [INFO] - ⏱️  Agent execution (SQL + Response): 36133.60ms
+2025-11-22 00:57:01 - [INFO] - ✅ Total query processing: 36134.10ms
+2025-11-22 00:57:01 - [INFO] - ⏱️  DB Connection took 7.40ms
+2025-11-22 00:57:01 - [INFO] - ⏱️  Save Message took 9.56ms
+2025-11-22 00:57:01 - [INFO] - 📊 TIMING BREAKDOWN:
+2025-11-22 00:57:01 - [INFO] -    • Session setup: 9.60ms
+2025-11-22 00:57:01 - [INFO] -    • Chat history retrieved: 0 messages
+2025-11-22 00:57:01 - [INFO] -    • Save user message: 7.16ms
+2025-11-22 00:57:01 - [INFO] -    • Query processing: 36134.17ms
+2025-11-22 00:57:01 - [INFO] -      - Agent init: 0.02ms
+2025-11-22 00:57:01 - [INFO] -      - Agent execution: 36133.60ms
+2025-11-22 00:57:01 - [INFO] -    • Save bot response: 9.58ms
+2025-11-22 00:57:01 - [INFO] - 🏁 TOTAL REQUEST TIME: 36168.17ms
+2025-11-22 00:57:01 - [INFO] - ================================================================================
+2025-11-22 00:57:01 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:57:01] "POST /api/chat HTTP/1.1" 200 -
+2025-11-22 00:57:56 - [INFO] - ================================================================================
+2025-11-22 00:57:56 - [INFO] - 🚀 NEW CHAT REQUEST from user: 9876543210 (UUID: 114788)
+2025-11-22 00:57:56 - [INFO] - ✅ Query validation passed for UUID: 114788
+2025-11-22 00:57:56 - [INFO] - ⏱️  DB Connection took 13.72ms
+2025-11-22 00:57:56 - [INFO] - ⏱️  Save Session took 16.00ms
+2025-11-22 00:57:56 - [INFO] - 📝 Using existing session: 383519d5-a7c7-486f-99bb-3ebcc7f4bf6b
+2025-11-22 00:57:56 - [INFO] - ⏱️  Session handling: 16.05ms
+2025-11-22 00:57:56 - [INFO] - ⏱️  DB Connection took 4.39ms
+2025-11-22 00:57:56 - [INFO] - ⏱️  Get Session Messages took 5.10ms
+2025-11-22 00:57:56 - [INFO] - ⏱️  DB Connection took 4.22ms
+2025-11-22 00:57:56 - [INFO] - ⏱️  Save Message took 5.63ms
+2025-11-22 00:57:56 - [INFO] - 📥 Processing query: 'jitan puch jaye utna batao...' (UUID: 114788)
+2025-11-22 00:57:56 - [INFO] - ⚡ Using cached agent (0ms)
+2025-11-22 00:57:56 - [INFO] - ⏱️  Agent initialization: 0.02ms
+2025-11-22 00:57:56 - [INFO] - 🔒 Including security constraints for UUID: 114788
+2025-11-22 00:57:56 - [INFO] - 🆔 Including user UUID in context: 114788
+2025-11-22 00:57:56 - [INFO] - 📚 Using chat history context (2 messages)
+2025-11-22 00:58:00 - [INFO] - ⏱️  Agent execution (SQL + Response): 4256.97ms
+2025-11-22 00:58:00 - [INFO] - ✅ Total query processing: 4257.11ms
+2025-11-22 00:58:00 - [INFO] - ⏱️  DB Connection took 5.19ms
+2025-11-22 00:58:00 - [INFO] - ⏱️  Save Message took 6.55ms
+2025-11-22 00:58:00 - [INFO] - 📊 TIMING BREAKDOWN:
+2025-11-22 00:58:00 - [INFO] -    • Session setup: 16.05ms
+2025-11-22 00:58:00 - [INFO] -    • Chat history retrieved: 2 messages
+2025-11-22 00:58:00 - [INFO] -    • Save user message: 5.65ms
+2025-11-22 00:58:00 - [INFO] -    • Query processing: 4257.15ms
+2025-11-22 00:58:00 - [INFO] -      - Agent init: 0.02ms
+2025-11-22 00:58:00 - [INFO] -      - Agent execution: 4256.97ms
+2025-11-22 00:58:00 - [INFO] -    • Save bot response: 6.57ms
+2025-11-22 00:58:00 - [INFO] - 🏁 TOTAL REQUEST TIME: 4293.11ms
+2025-11-22 00:58:00 - [INFO] - ================================================================================
+2025-11-22 00:58:00 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:58:00] "POST /api/chat HTTP/1.1" 200 -
+2025-11-22 00:58:24 - [INFO] - ================================================================================
+2025-11-22 00:58:24 - [INFO] - 🚀 NEW CHAT REQUEST from user: 9876543210 (UUID: 114788)
+2025-11-22 00:58:24 - [INFO] - ✅ Query validation passed for UUID: 114788
+2025-11-22 00:58:24 - [INFO] - ⏱️  DB Connection took 27.29ms
+2025-11-22 00:58:24 - [INFO] - ⏱️  Save Session took 31.83ms
+2025-11-22 00:58:24 - [INFO] - 📝 Using existing session: 383519d5-a7c7-486f-99bb-3ebcc7f4bf6b
+2025-11-22 00:58:24 - [INFO] - ⏱️  Session handling: 31.89ms
+2025-11-22 00:58:24 - [INFO] - ⏱️  DB Connection took 5.98ms
+2025-11-22 00:58:24 - [INFO] - ⏱️  Get Session Messages took 7.51ms
+2025-11-22 00:58:24 - [INFO] - ⏱️  DB Connection took 6.64ms
+2025-11-22 00:58:24 - [INFO] - ⏱️  Save Message took 7.93ms
+2025-11-22 00:58:24 - [INFO] - 📥 Processing query: 'payment plan kya hai...' (UUID: 114788)
+2025-11-22 00:58:24 - [INFO] - ⚡ Using cached agent (0ms)
+2025-11-22 00:58:24 - [INFO] - ⏱️  Agent initialization: 0.02ms
+2025-11-22 00:58:24 - [INFO] - 🔒 Including security constraints for UUID: 114788
+2025-11-22 00:58:24 - [INFO] - 🆔 Including user UUID in context: 114788
+2025-11-22 00:58:24 - [INFO] - 📚 Using chat history context (4 messages)
+2025-11-22 00:58:31 - [INFO] - ⏱️  Agent execution (SQL + Response): 6737.56ms
+2025-11-22 00:58:31 - [INFO] - ✅ Total query processing: 6738.37ms
+2025-11-22 00:58:31 - [INFO] - ⏱️  DB Connection took 6.44ms
+2025-11-22 00:58:31 - [INFO] - ⏱️  Save Message took 8.40ms
+2025-11-22 00:58:31 - [INFO] - 📊 TIMING BREAKDOWN:
+2025-11-22 00:58:31 - [INFO] -    • Session setup: 31.89ms
+2025-11-22 00:58:31 - [INFO] -    • Chat history retrieved: 4 messages
+2025-11-22 00:58:31 - [INFO] -    • Save user message: 7.95ms
+2025-11-22 00:58:31 - [INFO] -    • Query processing: 6738.42ms
+2025-11-22 00:58:31 - [INFO] -      - Agent init: 0.02ms
+2025-11-22 00:58:31 - [INFO] -      - Agent execution: 6737.56ms
+2025-11-22 00:58:31 - [INFO] -    • Save bot response: 8.42ms
+2025-11-22 00:58:31 - [INFO] - 🏁 TOTAL REQUEST TIME: 6794.70ms
+2025-11-22 00:58:31 - [INFO] - ================================================================================
+2025-11-22 00:58:31 - [INFO] - 127.0.0.1 - - [22/Nov/2025 00:58:31] "POST /api/chat HTTP/1.1" 200 -
+2025-11-22 01:00:16 - [INFO] - ⏱️  DB Connection took 12.41ms
+2025-11-22 01:00:16 - [INFO] - ⏱️  Get Recent Sessions took 18.71ms
+2025-11-22 01:00:16 - [INFO] - 127.0.0.1 - - [22/Nov/2025 01:00:16] "GET /api/sessions HTTP/1.1" 200 -
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        /opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-ubrmak86'}
   warnings.warn(
 INFO:mysql-mcp-server:MySQL connection closed

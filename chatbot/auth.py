@@ -21,9 +21,9 @@ TOKEN_EXPIRY_HOURS = 24
 # MySQL connection config
 MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
-MYSQL_USER = os.getenv("MYSQL_USER", "root")
-MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "YOUR_MYSQL_PASSWORD_HERE")
-MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypaydb")
+MYSQL_USER = os.getenv("MYSQL_USER", "user")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "root")
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypay")
 
 
 def get_db_connection():
