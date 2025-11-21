@@ -1,0 +1,10 @@
+# Example file for indexing specific Confluence pages
+# Add one URL per line
+# Lines starting with # are comments
+
+# Example format:
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/1333657682/SOP+037+-+Unable+to+do+BNPL+Transactions
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/2344845314/SOP+55-+Meesho+late+fee+and+overdue+interest+waiver+Api
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/2211741712/SOP+54+Meesho+Account+closure+Api
+
+# Add your Confluence page URLs below (one per line):

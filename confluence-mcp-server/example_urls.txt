@@ -1,0 +1,24 @@
+# Example: Index 10 specific Confluence pages
+# Copy this file to index_pages.txt and replace with your actual URLs
+
+# Documentation Pages
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/1998290973/Core+BNPL+KT
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/123456/API-Documentation
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/234567/Setup-Guide
+
+# Technical Specs
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/345678/System-Architecture
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/456789/Database-Schema
+
+# Operations
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/567890/Deployment-Process
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/678901/Monitoring-Guide
+
+# Security & Compliance
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/789012/Security-Policy
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/890123/Compliance-Requirements
+
+# Support
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/901234/Troubleshooting-Guide
+
+

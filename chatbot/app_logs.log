@@ -1,0 +1,146 @@
+🚀 Starting MySQL Chatbot Service...
+📊 Database: lazypay
+🤖 AI Models: Claude Sonnet 4, Claude Haiku, Nova Lite
+🌐 Server: http://localhost:5001
+
+Press Ctrl+C to stop the server
+
+ * Serving Flask app 'app'
+ * Debug mode: on
+INFO:mysql-mcp-server:Connected to MySQL database: lazypay
+INFO:mysql-mcp-server:MySQL MCP Server started
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mysql-mcp-server:Error executing query: 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'order' at line 1
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+🚀 Starting MySQL Chatbot Service...
+📊 Database: lazypay
+🤖 AI Models: Claude Sonnet 4, Claude Haiku, Nova Lite
+🌐 Server: http://localhost:5001
+
+Press Ctrl+C to stop the server
+
+I'll help you find 3 recent orders. Let me first check what tables are available in the database to understand the structure.
+Tool #1: query_builder_helper
+I can see that the database has several order-related tables. Let me check the `orders` table specifically to understand its structure and then query for recent orders.
+Tool #2: generate_sql_statement
+SELECT `id`, `merchant_txn_id`, `merchant_id`, `sub_merchant_id`, `product`, `status`, `user_id`, `amount`, `metadata`, `date_created`, `date_updated`, `expire_at`
+FROM `orders`
+ORDER BY `date_created` DESC
+LIMIT 3
+Tool #3: execute_query
+
+Tool #4: generate_response
+Here are the details of the three most recent orders:
+
+1. **Order ID: 136**
+   - **Merchant Transaction ID:** 72db9ebd-add3-4ac6-b056-291427d9ce3a
+   - **Product:** COF
+   - **Amount:** 4000.0
+   - **Status:** ONBOARDING_PENDING
+   - **Date Created:** July 31, 2025, at 17:36:37
+
+2. **Order ID: 135**
+   - **Merchant Transaction ID:** 5efe710a-1370-48c9-bc86-6bce013563bd
+   - **Product:** COF
+   - **Amount:** 4000.0
+   - **Status:** ONBOARDING_PENDING
+   - **Date Created:** July 31, 2025, at 17:35:07
+
+3. **Order ID: 134**
+   - **Merchant Transaction ID:** 132c0c8b-d29c-4f91-9673-57d331c94db1
+   - **Product:** COF
+   - **Amount:** 4000.0
+   - **Status:** ONBOARDING_PENDING
+   - **Date Created:** July 31, 2025, at 17:33:05
+
+Each order has the same amount of 4000.0 and is currently in the "ONBOARDING_PENDING" status.Based on the query results, here are the 3 most recent orders from the database:
+
+## Recent Orders Summary
+
+**1. Order #136** (Most Recent)
+- **Transaction ID:** 72db9ebd-add3-4ac6-b056-291427d9ce3a
+- **Amount:** ₹4,000.00
+- **Status:** ONBOARDING_PENDING
+- **Product:** COF (Cash on Financing)
+- **Created:** July 31, 2025 at 5:36 PM
+- **User ID:** 6870bbcaa800f75cab60c886
+- **Merchant:** ID 44, Sub-merchant: COFAGG1
+
+**2. Order #135**
+- **Transaction ID:** 5efe710a-1370-48c9-bc86-6bce013563bd  
+- **Amount:** ₹4,000.00
+- **Status:** ONBOARDING_PENDING
+- **Product:** COF (Cash on Financing)
+- **Created:** July 31, 2025 at 5:35 PM
+- **User ID:** 6870bbcaa800f75cab60c886
+- **Merchant:** ID 44, Sub-merchant: COFAGG1
+
+**3. Order #134**
+- **Transaction ID:** 132c0c8b-d29c-4f91-9673-57d331c94db1
+- **Amount:** ₹4,000.00
+- **Status:** ONBOARDING_PENDING
+- **Product:** COF (Cash on Financing)
+- **Created:** July 31, 2025 at 5:33 PM
+- **User ID:** 6870bbcaa800f75cab60c886
+- **Merchant:** ID 44, Sub-merchant: COFAGG1
+
+All three orders are from the same user and merchant, with identical amounts of ₹4,000 each. They're all currently pending onboarding completion and were created within a few minutes of each other on July 31st, 2025. The orders include metadata about product details (books with blue color and size 32) and EMI options.INFO:mysql-mcp-server:MySQL connection closed
+INFO:mysql-mcp-server:Connected to MySQL database: lazypay
+INFO:mysql-mcp-server:MySQL MCP Server started
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mysql-mcp-server:Error executing query: 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'order' at line 1
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+-21 11:48:52,120 - INFO - ⏱️  DB Connection took 6.00ms
+2025-11-21 11:48:52,123 - INFO - ⏱️  Save Message took 8.83ms
+2025-11-21 11:48:52,123 - INFO - 📥 Processing query: 'tell me about this user 9511842416...'
+2025-11-21 11:48:52,123 - INFO - 🔧 Initializing agent...
+2025-11-21 11:48:52,124 - INFO - ⏱️  MCP config loaded in 0.64ms
+2025-11-21 11:48:52,124 - INFO - ⏱️  MCP client created in 0.38ms
+2025-11-21 11:48:52,541 - INFO - ⏱️  MCP tools loaded (6 tools) in 416.36ms
+2025-11-21 11:48:52,549 - INFO - Found credentials in shared credentials file: ~/.aws/credentials
+2025-11-21 11:48:52,608 - INFO - Found token in environment variables.
+2025-11-21 11:48:52,611 - INFO - ⏱️  Agent created in 69.94ms
+2025-11-21 11:48:52,611 - INFO - ✅ Agent initialization complete in 487.53ms
+2025-11-21 11:48:52,611 - INFO - ⏱️  Agent initialization: 487.56ms
+2025-11-21 11:48:52,611 - INFO - Creating Strands MetricsClient
+2025-11-21 11:49:02,704 - INFO -  #### generate_sql_statement ####
+2025-11-21 11:49:02,704 - INFO - Generating SQL statement...
+2025-11-21 11:49:02,709 - INFO - Found credentials in shared credentials file: ~/.aws/credentials
+2025-11-21 11:49:02,739 - INFO - Found token in environment variables.
+2025-11-21 11:49:04,313 - INFO - Generated SQL: SELECT `uuid`, `email`, `mobile`, `creditLimit`, `balance`, `isBlocked`, `dateCreated`, `dateUpdated`, `status`, `isTransacted`, `ledgerCustId`
+FROM `users`
+WHERE `uuid` = 9511842416
+2025-11-21 11:52:19,390 - INFO -  #### generate_response ####
+2025-11-21 11:52:19,390 - INFO - Generating response...
+2025-11-21 11:52:19,396 - INFO - Found credentials in shared credentials file: ~/.aws/credentials
+2025-11-21 11:52:19,449 - INFO - Found token in environment variables.
+2025-11-21 11:52:52,680 - INFO - ⏱️  Agent execution (SQL + Response): 240068.68ms
+2025-11-21 11:52:52,680 - INFO - ✅ Total query processing: 240557.08ms
+2025-11-21 11:52:52,691 - INFO - ⏱️  DB Connection took 10.98ms
+2025-11-21 11:52:52,695 - INFO - ⏱️  Save Message took 14.74ms
+2025-11-21 11:52:52,695 - INFO - 📊 TIMING BREAKDOWN:
+2025-11-21 11:52:52,695 - INFO -    • Session setup: 24.08ms
+2025-11-21 11:52:52,695 - INFO -    • Save user message: 8.89ms
+2025-11-21 11:52:52,695 - INFO -    • Query processing: 240557.12ms
+2025-11-21 11:52:52,695 - INFO -      - Agent init: 487.56ms
+2025-11-21 11:52:52,695 - INFO -      - Agent execution: 240068.68ms
+2025-11-21 11:52:52,695 - INFO -    • Save bot response: 14.81ms
+2025-11-21 11:52:52,695 - INFO - 🏁 TOTAL REQUEST TIME: 240605.26ms
+2025-11-21 11:52:52,695 - INFO - ================================================================================
+2025-11-21 11:52:52,696 - INFO - 127.0.0.1 - - [21/Nov/2025 11:52:52] "POST /api/chat HTTP/1.1" 200 -
+2025-11-21 11:53:28,626 - INFO - ⏱️  DB Connection took 9.83ms
+2025-11-21 11:53:28,630 - INFO - ⏱️  Get Recent Sessions took 14.44ms
+2025-11-21 11:53:28,632 - INFO - 127.0.0.1 - - [21/Nov/2025 11:53:28] "GET /api/sessions HTTP/1.1" 200 -
+2025-11-21 11:53:30,643 - INFO - ⏱️  DB Connection took 6.08ms
+2025-11-21 11:53:30,645 - INFO - ⏱️  Get Session Messages took 8.89ms
+2025-11-21 11:53:30,646 - INFO - 127.0.0.1 - - [21/Nov/2025 11:53:30] "GET /api/history/921d83c6-7422-4e10-810b-844cb477dbe7 HTTP/1.1" 200 -
