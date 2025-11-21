@@ -8,8 +8,8 @@ import random
 import time
 import uuid
 from datetime import datetime, timedelta
+
 from elasticsearch import Elasticsearch
-import json
 
 # Elasticsearch connection
 ES_HOST = "http://localhost:9200"
@@ -394,6 +394,7 @@ class LogGenerator:
     def generate_transaction_trace(self, mobile=None, error_probability=0.15, timestamp=None):
         """
         Generate a complete, realistic transaction trace representing a user's payment journey.
+        IMPORTANT: Each trace has AT MOST ONE error. All other logs are INFO level.
         
         Args:
             mobile: Mobile number (generated if not provided)
@@ -434,15 +435,23 @@ class LogGenerator:
         num_operations = random.randint(5, 8)
         selected_operations = random.sample(transaction_flow, min(num_operations, len(transaction_flow)))
         
-        # Ensure we always start with user fetch and end with notification
+        # Ensure we always start with user fetch
         if "FETCH_USER_DETAILS" in selected_operations:
             selected_operations.remove("FETCH_USER_DETAILS")
         selected_operations.insert(0, "FETCH_USER_DETAILS")
         
+        # DECIDE ONCE: Will this trace have an error?
+        will_have_error = random.random() < error_probability
+        error_operation_index = None
+        
+        if will_have_error and len(selected_operations) > 1:
+            # Pick ONE random operation to fail (not the first one)
+            error_operation_index = random.randint(1, len(selected_operations) - 1)
+        
         # Generate logs for each operation
-        for operation in selected_operations:
-            # Determine if this operation should fail
-            is_error = random.random() < error_probability
+        for i, operation in enumerate(selected_operations):
+            # Only this ONE operation will be an error
+            is_error = (error_operation_index is not None and i == error_operation_index)
             
             current_time = current_time + timedelta(milliseconds=random.randint(20, 300))
             
@@ -458,18 +467,8 @@ class LogGenerator:
             logs.append(log)
             
             # If error occurs, stop the flow (realistic scenario)
+            # No additional error log - just one error per trace
             if is_error:
-                # Add a final error log
-                current_time = current_time + timedelta(milliseconds=random.randint(10, 50))
-                final_log, _ = self.generate_internal_log(
-                    trace_id=trace_id,
-                    parent_span_id=span_id,
-                    operation="UPDATE_TRANSACTION_STATUS",
-                    context={**context, "error": log.get("error_type", "UNKNOWN_ERROR")},
-                    timestamp=current_time,
-                    is_error=True
-                )
-                logs.append(final_log)
                 break
             
             parent_span_id = span_id
