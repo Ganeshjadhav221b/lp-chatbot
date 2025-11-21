@@ -6,5 +6,7 @@
 https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/1333657682/SOP+037+-+Unable+to+do+BNPL+Transactions
 https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/2344845314/SOP+55-+Meesho+late+fee+and+overdue+interest+waiver+Api
 https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/2211741712/SOP+54+Meesho+Account+closure+Api
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/2037710878/SOP51+Queries+to+see+OS
+https://payufin.atlassian.net/wiki/spaces/PLAT/pages/1129906298/Vault+smart+contract+User+stories+White+label+BNPL+BNPL+-+KYC
 
 # Add your Confluence page URLs below (one per line):

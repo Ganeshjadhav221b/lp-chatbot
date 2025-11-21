@@ -5,8 +5,8 @@
     ],
     "env": {
         "JIRA_SERVER": "https://payufin.atlassian.net",
-        "JIRA_EMAIL": "",
-        "JIRA_API_TOKEN": "",
+        "JIRA_EMAIL": "YOUR_JIRA_EMAIL_HERE",
+        "JIRA_API_TOKEN": "YOUR_JIRA_API_TOKEN_HERE",
         "JIRA_PROJECT_KEY": "PRSU"
     }
 }

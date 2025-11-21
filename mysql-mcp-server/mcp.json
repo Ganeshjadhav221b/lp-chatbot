@@ -1,13 +1,13 @@
 {
-    "command": "/Users/vaibhav.manjule/Documents/heckathon/mysql-mcp-server/venv/bin/python",
+    "command": "python3",
     "args": [
-        "/Users/vaibhav.manjule/Documents/heckathon/mysql-mcp-server/server.py"
+        "server.py"
     ],
     "env": {
         "MYSQL_HOST": "localhost",
         "MYSQL_PORT": "3306",
-        "MYSQL_USER": "user",
-        "MYSQL_PASSWORD": "root",
-        "MYSQL_DATABASE": "lazypay"
+        "MYSQL_USER": "root",
+        "MYSQL_PASSWORD": "YOUR_MYSQL_PASSWORD_HERE",
+        "MYSQL_DATABASE": "lazypaydb"
     }
 }
