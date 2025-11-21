@@ -1,0 +1,13 @@
+{
+    "command": "python3",
+    "args": [
+        "server.py"
+    ],
+    "env": {
+        "JIRA_SERVER": "https://payufin.atlassian.net",
+        "JIRA_EMAIL": "",
+        "JIRA_API_TOKEN": "",
+        "JIRA_PROJECT_KEY": "PRSU"
+    }
+}
+

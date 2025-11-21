@@ -1,0 +1,74 @@
+{
+    "project_key": "PRSU",
+    "issue_type": "Bug",
+    "default_priority": {
+        "name": "P2-Medium",
+        "id": "3"
+    },
+    "priorities": {
+        "Highest": {"name": "P0-Critical", "id": "10000"},
+        "High": {"name": "P1-High", "id": "2"},
+        "Medium": {"name": "P2-Medium", "id": "3"},
+        "Low": {"name": "P3-Low", "id": "4"}
+    },
+    "custom_fields": {
+        "component_pod": {
+            "field_id": "customfield_10294",
+            "field_name": "Component / POD",
+            "value": {"id": "10490", "value": "Core + BNPL"},
+            "comment": "Select field - requires id and value"
+        },
+        "product_category": {
+            "field_id": "customfield_10327",
+            "field_name": "Product Category",
+            "value": {"id": "10613", "value": "LP Account", "child": {"id": "10787", "value": "Release block limit"}},
+            "comment": "CASCADING SELECT - parent-child field. Format from your working request"
+        },
+        "source": {
+            "field_id": "customfield_10318",
+            "field_name": "Source",
+            "value": {"id": "10567", "value": "Internal"},
+            "comment": "Select field - requires id and value"
+        },
+        "customfield_10253": {
+            "field_id": "customfield_10253",
+            "field_name": "Unknown Field",
+            "value": [],
+            "comment": "Empty array field from working request"
+        },
+        "customfield_10196": {
+            "field_id": "customfield_10196",
+            "field_name": "Unknown Field",
+            "value": [{"id": "10142", "value": "User Account"}],
+            "comment": "Array field from working request - update if needed"
+        }
+    },
+    "default_labels": [
+        "production",
+        "automated",
+        "elasticsearch"
+    ],
+    "error_priority_mapping": {
+        "DATABASE_TIMEOUT": "Highest",
+        "OUT_OF_MEMORY": "Highest",
+        "SERVICE_UNAVAILABLE": "Highest",
+        "CONNECTION_POOL_EXHAUSTED": "Highest",
+        "THIRD_PARTY_TIMEOUT": "High",
+        "CIRCUIT_BREAKER_OPEN": "High",
+        "REDIS_CONNECTION_FAILED": "High",
+        "MESSAGE_QUEUE_FULL": "High",
+        "INTERNAL_SERVER_ERROR": "High",
+        "NULL_POINTER_EXCEPTION": "Medium",
+        "RATE_LIMIT_EXCEEDED": "Medium",
+        "default": "Medium"
+    },
+    "notes": {
+        "instructions": [
+            "1. Update the custom field values to match your Jira project configuration",
+            "2. You can find custom field IDs by inspecting Jira's API or browser developer tools",
+            "3. Priority IDs may vary - check your Jira instance for correct IDs",
+            "4. Add any additional custom fields required by your Jira project"
+        ]
+    }
+}
+
