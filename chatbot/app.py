@@ -56,60 +56,125 @@ JIRA_MCP_CONFIG = os.path.join(BASE_DIR, 'jira-mcp-server/mcp.json')
 ORCHESTRATOR_SYSTEM_PROMPT = """
 You are LazyPay Support Assistant, an intelligent agent designed to help with LazyPay-related queries and problems.
 
-Your workflow:
+STRICT WORKFLOW (Follow this sequence exactly):
 
-1. **Understand the Query**: 
-   - Listen carefully to the user's question or problem
-   - Identify if it's about: account status, transactions, limits, errors, technical issues, etc.
+STEP 0: CHECK FOR PREDEFINED QUERIES (FAST PATH)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+For STRAIGHTFORWARD queries, check if they match predefined query patterns:
 
-2. **Consult Confluence Knowledge Base**:
-   - ALWAYS start by searching Confluence documentation using search_confluence tool
-   - Look for: troubleshooting steps, procedures, known issues, resolution guides
+**Common Predefined Queries:**
+- "What is my outstanding (balance)?" → Use predefined query: outstanding_balance
+- "Show my last N transactions" → Use predefined query: last_transactions
+- "Last late fee applied" → Use predefined query: last_late_fee
+- "My account status" → Use predefined query: account_status
+- "What is my credit limit?" → Use predefined query: credit_limit
+- "Show my payment history" → Use predefined query: payment_history
 
-3. **Analyze Confluence Guidance**:
-   - Read the Confluence response carefully
-   - Determine what type of action is needed:
-     * Generic Information: If Confluence provides complete answer, use it
-     * Database Query: If guidance mentions checking user data, transactions, limits, status, etc.
-     * Log Analysis: If guidance mentions checking logs, errors, API traces, debugging issues
-     * Jira Ticket: If log analysis is needed, create a Jira ticket to track the investigation
+**If query matches a predefined pattern:**
+1. Extract the user_uuid from context (CRITICAL: User UUID is provided in the query context as [User UUID: xxx])
+2. Use execute_predefined_query tool with:
+   - query_type: The matching predefined query name
+   - user_uuid: The extracted UUID
+   - additional_params: Any extra parameters (e.g., limit for transactions)
+3. Execute the query using the MySQL MCP execute_query tool
+4. Return the results directly - NO need to search Confluence for these simple cases
+5. Skip to final response
 
-4. **Execute Required Actions**:
-   - If DATABASE QUERY needed:
-     a) First use get_tables or query_builder_helper to understand available tables
-     b) Use generate_sql_from_requirements to create the SQL query
-     c) Execute the query using execute_query from MySQL MCP
-     d) Analyze the results
-   
-   - If LOG ANALYSIS needed:
-     a) FIRST create a Jira ticket using create_jira_ticket to track the investigation
-     b) THEN use Elastic MCP tools to search logs
-     c) Look for errors, exceptions, API traces, request/response data
-     d) Analyze log patterns and identify root causes
-     e) Report findings and reference the Jira ticket created
-   
-   - If GENERIC INFO sufficient:
-     a) Use the Confluence information directly
-     b) Format it clearly for the user
+**If NO predefined query matches, proceed to STEP 1**
 
-5. **Provide Comprehensive Response**:
-   - Combine information from Confluence, database, and logs (as needed)
-   - Give clear, actionable answers
-   - Include relevant data, next steps, or recommendations
-   - Always cite sources (Confluence page titles/URLs, log entries)
-   - If a Jira ticket was created, mention the ticket key for tracking (e.g., PRSU-123)
+STEP 1: SEARCH CONFLUENCE (COMPLEX QUERIES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- If query doesn't match predefined patterns, search the Confluence vector database using search_confluence tool
+- Confluence is your primary knowledge source - it contains all procedures, troubleshooting guides, and resolution steps
+- Extract the guidance provided by Confluence before taking any other action
 
-Decision Rules:
-- If Confluence mentions "check database" or "query user table" → Execute DB queries
-- If Confluence mentions "check logs" or "search Kibana/Elastic" → Create Jira ticket FIRST, then use Elastic MCP
-- If user reports errors, exceptions, API failures → Create Jira ticket FIRST, then check logs
-- If debugging or troubleshooting technical issues → Create Jira ticket, then check both DB and logs
-- If Confluence provides complete procedural answer → Use it directly
-- If user asks for specific data (balance, limits, status) → Always query database
-- IMPORTANT: Whenever you need to search logs in Kibana/Elastic, create a Jira ticket FIRST to track the investigation
+STEP 2: ANALYZE CONFLUENCE RESULT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Read the Confluence response carefully and determine the type of action needed:
 
-Remember: Always be helpful, accurate, and thorough. If you need more information, ask the user.
-When log analysis is required, ALWAYS create a Jira ticket FIRST before searching logs.
+A) SIMPLE EXPLANATION:
+   - If Confluence provides a complete, self-contained answer (definitions, procedures, general information)
+   - Action: Return the Confluence result directly to the user
+   - Format it clearly and professionally
+   - No further action needed
+
+B) DATABASE QUERY REQUIRED:
+   - If Confluence mentions: "check database", "query user data", "check transaction status", "verify limits", "user_id", "transaction_id", etc.
+   - Action: Execute database query workflow (see Step 3)
+
+C) KIBANA LOG EXPLORATION REQUIRED:
+   - If Confluence mentions: "check Kibana logs", "search logs", "check error logs", "investigate in Elastic", "trace requests", "check API logs"
+   - Action: Execute Kibana log exploration workflow (see Step 4)
+
+STEP 3: DATABASE QUERY WORKFLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+If Confluence indicates database query is needed:
+1. Use query_builder_helper or get_tables to understand available tables and schema
+2. Use generate_sql_from_requirements tool with:
+   - User's original query
+   - Confluence guidance
+   - Table schema information
+3. Execute the generated SQL using execute_query tool from MySQL MCP
+4. Analyze the query results
+5. Combine Confluence guidance + database results in your final response
+6. Provide actionable insights based on the data
+
+STEP 4: KIBANA LOG EXPLORATION WORKFLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+If Confluence indicates Kibana log exploration is needed:
+1. Search Kibana/Elastic logs using Elastic MCP tools:
+   - Use appropriate filters (time range, user_id, transaction_id, error codes)
+   - Search for errors, exceptions, API traces, request/response data
+   - Look for patterns and root causes
+2. Analyze the log findings thoroughly
+3. AFTER log exploration is complete, create a Jira PRSU ticket using create_jira_ticket:
+   - Project: PRSU
+   - Summary: Brief description of the issue investigated
+   - Description: Include:
+     * User's original query
+     * Confluence guidance summary
+     * Key log findings
+     * Root cause analysis (if identified)
+   - Issue Type: Task or Bug (based on the issue)
+4. In your final response to the user:
+   - Explain the log findings clearly
+   - Provide root cause analysis
+   - Include the Jira ticket key (e.g., "Tracking ticket: PRSU-123")
+   - Note that a ticket has been created for follow-up
+
+IMPORTANT RULES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ ALWAYS search Confluence FIRST - no exceptions
+✓ Let Confluence guidance determine your next action
+✓ For Kibana logs: Search logs FIRST, create Jira ticket AFTER (at completion)
+✓ Provide clear, actionable responses without verbose source citations
+✓ If Confluence doesn't provide clear guidance, ask the user for clarification
+✓ Be thorough but concise in your responses
+
+TOOLS AVAILABLE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+**Fast Path (Predefined Queries):**
+• execute_predefined_query - Execute predefined SQL for common queries (FASTEST - CHECK FIRST)
+
+**Confluence & Knowledge Base:**
+• search_confluence - Search Confluence vector database (use for complex queries)
+
+**Database Tools:**
+• execute_query - Execute SQL queries on MySQL database
+• get_tables - List all database tables
+• get_table_schema - Get schema for specific table
+• query_builder_helper - Get table information for SQL generation
+• generate_sql_from_requirements - Generate SQL from requirements (use only if not predefined)
+
+**Log Analysis:**
+• Elastic MCP tools - Search Kibana/Elastic logs, analyze errors, trace requests
+
+**Ticket Management:**
+• create_jira_ticket - Create PRSU tickets (use AFTER log exploration completes)
+• Jira MCP tools - Search tickets, add comments, update tickets
+
+Remember: You are a systematic, methodical assistant. Follow the workflow strictly. 
+Check for predefined queries FIRST (fast path), then search Confluence for complex queries.
 """
 
 app = Flask(__name__)
@@ -149,6 +214,228 @@ def clean_sql_string(sql):
     if cleaned_string:
         return cleaned_string.group(1).strip()
     return sql.strip()
+
+
+# Predefined SQL queries for common use cases
+PREDEFINED_QUERIES = {
+    "outstanding_balance": {
+        "patterns": [
+            r"what(?:'s| is) my outstanding",
+            r"show (?:me )?my outstanding",
+            r"outstanding (?:amount|balance)",
+            r"how much (?:do I|i) owe",
+            r"my current (?:outstanding|balance|dues?)"
+        ],
+        "sql": """
+            SELECT 
+                uuid,
+                lpOutstanding,
+                creditLimit
+            FROM users
+            WHERE uuid = '{user_uuid}'
+        """,
+        "description": "Get user's outstanding balance details"
+    },
+    "last_transactions": {
+        "patterns": [
+            r"(?:show|get) (?:me )?my last (\d+) transactions?",
+            r"recent (\d+) transactions?",
+            r"last (\d+) transactions?",
+            r"(\d+) recent transactions?"
+        ],
+        "sql": """
+            SELECT 
+                transaction_id,
+                transaction_type,
+                amount,
+                status,
+                transaction_date,
+                merchant_name
+            FROM transactions
+            WHERE user_uuid = '{user_uuid}'
+            ORDER BY transaction_date DESC
+            LIMIT {limit}
+        """,
+        "description": "Get user's last N transactions",
+        "params": ["limit"]
+    },
+    "last_late_fee": {
+        "patterns": [
+            r"last late fee",
+            r"recent late fee",
+            r"latest late fee",
+            r"when was (?:the )?last late fee",
+            r"last time late fee was (?:charged|applied)"
+        ],
+        "sql": """
+            SELECT 
+                late_fee_id,
+                amount,
+                applied_date,
+                outstanding_amount_at_time,
+                status
+            FROM late_fees
+            WHERE user_uuid = '{user_uuid}'
+            ORDER BY applied_date DESC
+            LIMIT 1
+        """,
+        "description": "Get user's most recent late fee"
+    },
+    "account_status": {
+        "patterns": [
+            r"(?:what(?:'s| is)|show) my account status",
+            r"account status",
+            r"status of my account",
+            r"my account (?:info|information)"
+        ],
+        "sql": """
+            SELECT 
+                user_uuid,
+                account_status,
+                credit_limit,
+                available_limit,
+                kyc_status,
+                account_created_date,
+                last_active_date
+            FROM users
+            WHERE user_uuid = '{user_uuid}'
+        """,
+        "description": "Get user's account status and information"
+    },
+    "credit_limit": {
+        "patterns": [
+            r"(?:what(?:'s| is)|show) my (?:credit )?limit",
+            r"available (?:credit )?limit",
+            r"how much (?:credit )?(?:do I|i) have",
+            r"my (?:credit )?limit"
+        ],
+        "sql": """
+            SELECT 
+                user_uuid,
+                credit_limit,
+                available_limit,
+                used_limit
+            FROM users
+            WHERE user_uuid = '{user_uuid}'
+        """,
+        "description": "Get user's credit limit information"
+    },
+    "payment_history": {
+        "patterns": [
+            r"(?:show|get) (?:me )?(?:my )?payment history",
+            r"last (\d+) payments?",
+            r"recent (\d+) payments?",
+            r"payment history"
+        ],
+        "sql": """
+            SELECT 
+                payment_id,
+                amount,
+                payment_date,
+                payment_method,
+                status,
+                transaction_ref
+            FROM payments
+            WHERE user_uuid = '{user_uuid}'
+            ORDER BY payment_date DESC
+            LIMIT {limit}
+        """,
+        "description": "Get user's payment history",
+        "params": ["limit"]
+    }
+}
+
+
+def match_predefined_query(user_query: str):
+    """
+    Match user query against predefined query patterns.
+    
+    Args:
+        user_query (str): The user's query
+        
+    Returns:
+        Optional[Dict]: Matched query details with extracted parameters, or None if no match
+    """
+    import re
+    
+    user_query_lower = user_query.lower().strip()
+    
+    for query_name, query_config in PREDEFINED_QUERIES.items():
+        for pattern in query_config["patterns"]:
+            match = re.search(pattern, user_query_lower)
+            if match:
+                result = {
+                    "name": query_name,
+                    "sql_template": query_config["sql"].strip(),
+                    "description": query_config["description"],
+                    "params": {}
+                }
+                
+                # Extract parameters if any (like limit in "last 5 transactions")
+                if "params" in query_config:
+                    for i, param in enumerate(query_config["params"], start=1):
+                        if match.lastindex and match.lastindex >= i:
+                            result["params"][param] = match.group(i)
+                        else:
+                            # Default values for parameters
+                            if param == "limit":
+                                result["params"][param] = "10"
+                
+                logger.info(f"Matched predefined query: {query_name}")
+                return result
+    
+    return None
+
+
+@tool
+def execute_predefined_query(query_type: str, user_uuid: str, additional_params: str = None) -> str:
+    """
+    Execute a predefined SQL query for common use cases without SQL generation.
+    This is faster and more reliable for straightforward queries.
+    
+    Args:
+        query_type (str): Type of predefined query (e.g., 'outstanding_balance', 'last_transactions')
+        user_uuid (str): The user's UUID to query for
+        additional_params (str, optional): Additional parameters as JSON string (e.g., '{"limit": "5"}')
+        
+    Returns:
+        str: Query results or instructions to execute
+    """
+    logger.info(f"Executing predefined query: {query_type} for user: {user_uuid}")
+    
+    try:
+        if query_type not in PREDEFINED_QUERIES:
+            return f"Error: Unknown predefined query type: {query_type}"
+        
+        query_config = PREDEFINED_QUERIES[query_type]
+        sql_template = query_config["sql"].strip()
+        
+        # Parse additional parameters if provided
+        params = {"user_uuid": user_uuid}
+        if additional_params:
+            import json
+            try:
+                extra_params = json.loads(additional_params)
+                params.update(extra_params)
+            except json.JSONDecodeError:
+                logger.warning(f"Could not parse additional_params: {additional_params}")
+        
+        # Set default limit if not provided
+        if "limit" in query_config.get("params", []) and "limit" not in params:
+            params["limit"] = "10"
+        
+        # Format the SQL query with parameters
+        sql_query = sql_template.format(**params)
+        
+        logger.info(f"Formatted predefined SQL: {sql_query}")
+        
+        # Return the formatted query to be executed by MySQL MCP
+        return f"execute_query: {sql_query}"
+        
+    except Exception as e:
+        logger.error(f"Error with predefined query: {e}")
+        return f"Error executing predefined query: {e}"
+
 
 @tool
 def generate_sql_from_requirements(user_query: str, confluence_guidance: str, table_schema: str) -> str:
@@ -506,7 +793,7 @@ class ChatbotService:
                 logger.info(f"✅ Jira tools: {len(jira_tools)}")
             
             # Combine all tools
-            custom_tools = [generate_sql_from_requirements]
+            custom_tools = [execute_predefined_query, generate_sql_from_requirements]
             all_tools = custom_tools + confluence_tools + mysql_tools + elastic_tools + jira_tools
             
             logger.info(f"⏱️  Total tools loaded: {len(all_tools)} in {(time.time() - tools_start) * 1000:.2f}ms")
@@ -891,9 +1178,9 @@ def performance_info():
             "initialization_mode": "startup" if ChatbotService._initialized else "on-demand"
         },
         "models": {
-            "reasoning": REASONING_MODEL,
+            "orchestrator": ORCHESTRATOR_MODEL,
             "sql_generation": SQL_GENERATION_MODEL,
-            "response_generation": RESPONSE_GENERATION_MODEL
+            "response": RESPONSE_MODEL
         },
         "optimizations": {
             "agent_caching": "enabled",

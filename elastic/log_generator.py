@@ -23,7 +23,8 @@ API_NAMES = [
     "fraud-detection-service",
     "rate-limiter-service",
     "user-profile-db",
-    "third-party-bank-api"
+    "third-party-bank-api",
+    "COF transaction"
 ]
 
 # Production-like log operations
@@ -58,7 +59,9 @@ USER_FAULT_ERRORS = [
     "ACCOUNT_BLOCKED",
     "INVALID_PIN",
     "DAILY_LIMIT_EXCEEDED",
-    "MERCHANT_NOT_ACTIVE"
+    "MERCHANT_NOT_ACTIVE",
+    "NOT_ON_30_DAY_CYCLE",
+    "COF_ELIGIBILITY_FAILED"
 ]
 
 # SYSTEM_FAULT: Server-side issues
@@ -89,6 +92,8 @@ ERROR_MESSAGES = {
     "INVALID_PIN": "Invalid PIN entered | Attempts remaining: 2 | Account locks after 3 failed attempts",
     "DAILY_LIMIT_EXCEEDED": "Daily transaction limit exceeded | Limit: ₹50,000 | Used today: ₹52,000",
     "MERCHANT_NOT_ACTIVE": "Merchant not active | Merchant status: SUSPENDED | Contact support",
+    "NOT_ON_30_DAY_CYCLE": "COF transaction failed | User not on 30-day repayment cycle | Current cycle: PAY_BEFORE_USE | COF eligibility: INACTIVE",
+    "COF_ELIGIBILITY_FAILED": "COF eligibility check failed | User account type: STANDARD | Required: PREMIUM_30DAY | Upgrade required for COF transactions",
     
     # SYSTEM FAULTS
     "DATABASE_TIMEOUT": "Database query timeout | Query execution exceeded 5000ms | Actual: 6200ms",
@@ -594,6 +599,251 @@ class LogGenerator:
         print(f"  Total transactions: {num_transactions}")
         print(f"  Transactions with errors: {error_count}")
         print(f"  Total log entries: {total_logs}")
+    
+    def generate_cof_failure_logs(self, mobile="+917060334334", num_failures=5, time_range_hours=6):
+        """
+        Generate specific COF transaction failure logs for a mobile number.
+        Simulates user attempting COF transactions but failing due to not being on 30-day cycle.
+        
+        Args:
+            mobile: Mobile number for COF failures
+            num_failures: Number of COF failure scenarios to generate
+            time_range_hours: Time range to spread failures across
+        """
+        print(f"\n🔴 Generating COF Transaction Failure Logs")
+        print(f"   Mobile: {mobile}")
+        print(f"   Failures: {num_failures}")
+        print(f"   Time range: Last {time_range_hours} hours")
+        print(f"   Error: User not on 30-day repayment cycle\n")
+        
+        now = datetime.utcnow()
+        total_logs = 0
+        
+        # Specific data for mobile 7060334334
+        user_uuid = "5837984"
+        predefined_txn_ids = ["TXN976171", "TXN976162", "TXN976163", "TXN976164"]
+        
+        for i in range(num_failures):
+            # Generate timestamp
+            random_offset = timedelta(hours=random.uniform(0, time_range_hours))
+            timestamp = now - random_offset
+            
+            trace_id = self.generate_trace_id()
+            
+            # Use predefined transaction IDs if available, otherwise generate new ones
+            if i < len(predefined_txn_ids):
+                txn_id = predefined_txn_ids[i]
+            else:
+                txn_id = self.generate_transaction_id()
+            
+            # Use specific UUID for mobile 7060334334
+            if mobile == "+917060334334" or mobile == "7060334334":
+                user_id = user_uuid
+            else:
+                user_id = f"USR{random.randint(100000, 999999)}"
+            
+            amount = random.randint(500, 5000)
+            
+            logs = []
+            current_time = timestamp
+            
+            # Log 1: Initial COF transaction request
+            span_id_1 = self.generate_span_id()
+            log1 = {
+                "timestamp": current_time.isoformat(),
+                "api_name": "COF transaction",
+                "operation": "INITIATE_COF_TRANSACTION",
+                "trace_id": trace_id,
+                "span_id": span_id_1,
+                "identifier": mobile,
+                "transaction_id": txn_id,
+                "user_id": user_id,
+                "level": "INFO",
+                "message": f"COF transaction request received | Mobile: {mobile} | Amount: ₹{amount} | Transaction ID: {txn_id} | COF Type: CASH_ON_FULFILLMENT",
+                "duration_ms": random.randint(50, 150),
+                "status_code": 200,
+                "request_id": str(uuid.uuid4()),
+                "ip_address": self.generate_ip_address(),
+                "metadata": {
+                    "environment": "production",
+                    "version": "2.4.1",
+                    "region": "ap-south-1",
+                    "transaction_id": txn_id,
+                    "amount": amount,
+                    "currency": "INR",
+                    "transaction_type": "COF",
+                    "channel": "MOBILE_APP"
+                }
+            }
+            logs.append(log1)
+            
+            # Log 2: Fetch user details
+            current_time = current_time + timedelta(milliseconds=random.randint(30, 80))
+            span_id_2 = self.generate_span_id()
+            log2 = {
+                "timestamp": current_time.isoformat(),
+                "api_name": "user-service",
+                "operation": "FETCH_USER_DETAILS",
+                "trace_id": trace_id,
+                "span_id": span_id_2,
+                "parent_span_id": span_id_1,
+                "user_id": user_id,
+                "level": "INFO",
+                "message": f"Fetching user profile | Mobile: {mobile} | User ID: {user_id} | Account type: STANDARD | Repayment cycle: PAY_BEFORE_USE",
+                "duration_ms": random.randint(40, 100),
+                "status_code": 200,
+                "request_id": str(uuid.uuid4()),
+                "ip_address": self.generate_ip_address(),
+                "metadata": {
+                    "environment": "production",
+                    "version": "2.4.1",
+                    "region": "ap-south-1",
+                    "transaction_id": txn_id,
+                    "mobile": mobile,
+                    "user_id": user_id,
+                    "account_type": "STANDARD",
+                    "repayment_cycle": "PAY_BEFORE_USE"
+                }
+            }
+            logs.append(log2)
+            
+            # Log 3: Check COF eligibility - Exception/Warning
+            current_time = current_time + timedelta(milliseconds=random.randint(20, 50))
+            span_id_3 = self.generate_span_id()
+            log3 = {
+                "timestamp": current_time.isoformat(),
+                "api_name": "COF transaction",
+                "operation": "CHECK_COF_ELIGIBILITY",
+                "trace_id": trace_id,
+                "span_id": span_id_3,
+                "parent_span_id": span_id_2,
+                "user_id": user_id,
+                "level": "WARN",
+                "message": f"COF eligibility check | User: {mobile} | Repayment cycle: PAY_BEFORE_USE | Required: 30_DAY_CYCLE | Eligibility: FAILED | Reason: User not enrolled in 30-day repayment cycle",
+                "duration_ms": random.randint(15, 40),
+                "status_code": 200,
+                "request_id": str(uuid.uuid4()),
+                "ip_address": self.generate_ip_address(),
+                "metadata": {
+                    "environment": "production",
+                    "version": "2.4.1",
+                    "region": "ap-south-1",
+                    "transaction_id": txn_id,
+                    "mobile": mobile,
+                    "user_id": user_id,
+                    "current_cycle": "PAY_BEFORE_USE",
+                    "required_cycle": "30_DAY_CYCLE",
+                    "eligibility_status": "FAILED",
+                    "cof_enabled": False
+                }
+            }
+            logs.append(log3)
+            
+            # Log 4: Exception log with stack trace
+            current_time = current_time + timedelta(milliseconds=random.randint(5, 15))
+            span_id_4 = self.generate_span_id()
+            log4 = {
+                "timestamp": current_time.isoformat(),
+                "api_name": "COF transaction",
+                "operation": "VALIDATE_COF_TRANSACTION",
+                "trace_id": trace_id,
+                "span_id": span_id_4,
+                "parent_span_id": span_id_3,
+                "user_id": user_id,
+                "level": "ERROR",
+                "message": "COF transaction failed | User not on 30-day repayment cycle | Current cycle: PAY_BEFORE_USE | COF eligibility: INACTIVE",
+                "duration_ms": random.randint(3000, 8000),
+                "status_code": 400,
+                "error_type": "NOT_ON_30_DAY_CYCLE",
+                "fault_type": "USER_FAULT",
+                "request_id": str(uuid.uuid4()),
+                "ip_address": self.generate_ip_address(),
+                "metadata": {
+                    "environment": "production",
+                    "version": "2.4.1",
+                    "region": "ap-south-1",
+                    "transaction_id": txn_id,
+                    "mobile": mobile,
+                    "user_id": user_id,
+                    "error_type": "NOT_ON_30_DAY_CYCLE",
+                    "fault_type": "USER_FAULT",
+                    "stack_trace": f"com.lazypay.cof.COFEligibilityException: User not on 30-day cycle\n    at COFService.validateEligibility(COFService.java:{random.randint(150, 250)})\n    at COFService.processCOFTransaction(COFService.java:{random.randint(300, 400)})\n    at TransactionController.handleCOF(TransactionController.java:{random.randint(100, 200)})",
+                    "error_code": "COF_ELIGIBILITY_FAILED",
+                    "user_action_required": "UPGRADE_TO_30_DAY_CYCLE",
+                    "exception_class": "com.lazypay.cof.COFEligibilityException"
+                }
+            }
+            logs.append(log4)
+            
+            # Log 5: Transaction rollback
+            current_time = current_time + timedelta(milliseconds=random.randint(20, 50))
+            span_id_5 = self.generate_span_id()
+            log5 = {
+                "timestamp": current_time.isoformat(),
+                "api_name": "transaction-processor",
+                "operation": "ROLLBACK_TRANSACTION",
+                "trace_id": trace_id,
+                "span_id": span_id_5,
+                "parent_span_id": span_id_4,
+                "user_id": user_id,
+                "level": "INFO",
+                "message": f"Transaction rolled back | Transaction ID: {txn_id} | Reason: COF_ELIGIBILITY_FAILED | Status: ROLLED_BACK | Duration: {random.randint(100, 300)}ms",
+                "duration_ms": random.randint(100, 300),
+                "status_code": 200,
+                "request_id": str(uuid.uuid4()),
+                "ip_address": self.generate_ip_address(),
+                "metadata": {
+                    "environment": "production",
+                    "version": "2.4.1",
+                    "region": "ap-south-1",
+                    "transaction_id": txn_id,
+                    "rollback_reason": "COF_ELIGIBILITY_FAILED",
+                    "original_amount": amount,
+                    "rollback_status": "SUCCESS"
+                }
+            }
+            logs.append(log5)
+            
+            # Log 6: Notification sent to user
+            current_time = current_time + timedelta(milliseconds=random.randint(30, 100))
+            span_id_6 = self.generate_span_id()
+            log6 = {
+                "timestamp": current_time.isoformat(),
+                "api_name": "notification-service",
+                "operation": "SEND_FAILURE_NOTIFICATION",
+                "trace_id": trace_id,
+                "span_id": span_id_6,
+                "parent_span_id": span_id_5,
+                "user_id": user_id,
+                "level": "INFO",
+                "message": f"Failure notification sent | Mobile: {mobile} | Type: SMS | Template: COF_FAILURE | Message: 'Your COF transaction failed. Upgrade to 30-day cycle to use COF.'",
+                "duration_ms": random.randint(200, 500),
+                "status_code": 200,
+                "request_id": str(uuid.uuid4()),
+                "ip_address": self.generate_ip_address(),
+                "metadata": {
+                    "environment": "production",
+                    "version": "2.4.1",
+                    "region": "ap-south-1",
+                    "transaction_id": txn_id,
+                    "notification_type": "SMS",
+                    "template": "COF_FAILURE",
+                    "delivery_status": "SENT"
+                }
+            }
+            logs.append(log6)
+            
+            # Push all logs for this failure journey
+            self.push_logs(logs)
+            total_logs += len(logs)
+            
+            print(f"  ✓ Generated COF failure #{i+1} | Trace: {trace_id[:8]}... | Logs: {len(logs)}")
+        
+        print(f"\n✓ COF failure log generation complete!")
+        print(f"  Total COF failure traces: {num_failures}")
+        print(f"  Total log entries: {total_logs}")
+        print(f"  Mobile: {mobile}")
+        print(f"  Error: User not on 30-day repayment cycle")
 
 
 def main():
@@ -610,8 +860,10 @@ def main():
         print("1. Generate batch logs (historical data)")
         print("2. Generate continuous logs (real-time simulation)")
         print("3. Both (batch + continuous)")
+        print("4. Generate COF transaction failures (mobile: 7060334334)")
+        print("5. All scenarios (batch + continuous + COF failures)")
         
-        choice = input("\nEnter choice (1-3): ").strip()
+        choice = input("\nEnter choice (1-5): ").strip()
         
         if choice == "1":
             num_transactions = int(input("Number of transactions (default 100): ") or "100")
@@ -630,6 +882,24 @@ def main():
             
             # Then continuous logs
             print("\n--- Phase 2: Real-time Simulation ---")
+            generator.generate_continuous_logs(duration_seconds=30, logs_per_second=2)
+        
+        elif choice == "4":
+            # Generate COF failure logs
+            mobile = input("Mobile number (default +917060334334): ").strip() or "+917060334334"
+            num_failures = int(input("Number of COF failures (default 5): ") or "5")
+            time_range = int(input("Time range in hours (default 6): ") or "6")
+            generator.generate_cof_failure_logs(mobile=mobile, num_failures=num_failures, time_range_hours=time_range)
+        
+        elif choice == "5":
+            # All scenarios
+            print("\n--- Phase 1: Historical Data ---")
+            generator.generate_batch_logs(num_transactions=50, time_range_hours=24)
+            
+            print("\n--- Phase 2: COF Transaction Failures ---")
+            generator.generate_cof_failure_logs(mobile="+917060334334", num_failures=8, time_range_hours=12)
+            
+            print("\n--- Phase 3: Real-time Simulation ---")
             generator.generate_continuous_logs(duration_seconds=30, logs_per_second=2)
         
         else:
