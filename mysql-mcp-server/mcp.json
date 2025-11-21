@@ -1,7 +1,7 @@
 {
-    "command": "python",
+    "command": "/Users/vaibhav.manjule/Documents/heckathon/mysql-mcp-server/venv/bin/python",
     "args": [
-        "server.py"
+        "/Users/vaibhav.manjule/Documents/heckathon/mysql-mcp-server/server.py"
     ],
     "env": {
         "MYSQL_HOST": "localhost",

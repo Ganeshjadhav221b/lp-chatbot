@@ -94,8 +94,11 @@ def generate_sql_statement(user_input: str, table_schema: str) -> str:
     - Output ONLY the SQL statement, with no additional text or formatting
     - Do not add any decorators, code blocks, or markdown around the query
     - Generate MySQL-compatible SQL queries using MySQL functions and syntax
+    - **CRITICAL**: Always wrap table and column names in backticks (`) to avoid reserved keyword conflicts
+      Example: SELECT `id`, `name`, `order` FROM `users` instead of SELECT id, name, order FROM users
     - Always use explicit column names instead of SELECT *
     - Use proper JOIN syntax when querying multiple tables
+    - MySQL reserved keywords that MUST be escaped with backticks: order, group, table, key, type, desc, index, and others
     - For date/time filtering:
         * Use DATE(), YEAR(), MONTH(), DAY() functions as appropriate
         * Use proper date format: 'YYYY-MM-DD HH:MM:SS'
