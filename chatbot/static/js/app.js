@@ -211,6 +211,9 @@ function formatBotMessage(text) {
     // Escape HTML first
     text = escapeHtml(text);
     
+    // Convert pipe-separated tables to HTML tables
+    text = convertTablesToHTML(text);
+    
     // Bold text **text**
     text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     
@@ -224,6 +227,87 @@ function formatBotMessage(text) {
     text = text.replace(/\n/g, '<br>');
     
     return text;
+}
+
+// Convert pipe-separated tables to HTML
+function convertTablesToHTML(text) {
+    const lines = text.split('\n');
+    let result = [];
+    let inTable = false;
+    let tableRows = [];
+    
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        
+        // Check if this is a table row (starts and ends with |)
+        if (line.startsWith('|') && line.endsWith('|')) {
+            // Skip separator lines (contains only |, -, and spaces)
+            if (/^[\|\-\s]+$/.test(line)) {
+                continue;
+            }
+            
+            inTable = true;
+            const cells = line.split('|')
+                .map(cell => cell.trim())
+                .filter(cell => cell.length > 0);
+            
+            tableRows.push(cells);
+        } else {
+            // End of table or regular line
+            if (inTable && tableRows.length > 0) {
+                result.push(buildHTMLTable(tableRows));
+                tableRows = [];
+                inTable = false;
+            }
+            result.push(line);
+        }
+    }
+    
+    // Handle table at end of text
+    if (tableRows.length > 0) {
+        result.push(buildHTMLTable(tableRows));
+    }
+    
+    return result.join('\n');
+}
+
+// Build HTML table from rows
+function buildHTMLTable(rows) {
+    if (rows.length === 0) return '';
+    
+    let html = '<table>';
+    
+    // First row is header
+    html += '<thead><tr>';
+    rows[0].forEach(cell => {
+        html += `<th>${cell}</th>`;
+    });
+    html += '</tr></thead>';
+    
+    // Rest are data rows
+    if (rows.length > 1) {
+        html += '<tbody>';
+        for (let i = 1; i < rows.length; i++) {
+            html += '<tr>';
+            rows[i].forEach((cell, idx) => {
+                // Add status classes for SUCCESS/FAILED
+                let cellClass = '';
+                if (cell.includes('SUCCESS') || cell.includes('✅')) {
+                    cellClass = ' class="status-success"';
+                } else if (cell.includes('FAILED') || cell.includes('❌')) {
+                    cellClass = ' class="status-failed"';
+                } else if (cell.includes('PENDING') || cell.includes('⏳')) {
+                    cellClass = ' class="status-pending"';
+                }
+                html += `<td${cellClass}>${cell}</td>`;
+            });
+            html += '</tr>';
+        }
+        html += '</tbody>';
+    }
+    
+    html += '</table>';
+    return html;
 }
 
 // Show info about database

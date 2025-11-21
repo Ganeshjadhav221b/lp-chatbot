@@ -19,8 +19,8 @@ def test_mysql_connection():
         host = os.getenv("MYSQL_HOST", "localhost")
         port = int(os.getenv("MYSQL_PORT", "3306"))
         user = os.getenv("MYSQL_USER", "root")
-        password = os.getenv("MYSQL_PASSWORD", "")
-        database = os.getenv("MYSQL_DATABASE", "testdb")
+        password = os.getenv("MYSQL_PASSWORD", "YOUR_MYSQL_PASSWORD_HERE")
+        database = os.getenv("MYSQL_DATABASE", "lazypaydb")
         
         print(f"Host: {host}")
         print(f"Port: {port}")

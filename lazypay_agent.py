@@ -121,10 +121,16 @@ PREDEFINED_QUERIES = {
         ],
         "sql": """
             SELECT 
-                id,amount, status, type, dateCreated
-            FROM transactions
-            WHERE debit = '{user_uuid}' or credit ='{user_uuid}' 
-            ORDER BY dateCreated DESC
+                t.id,
+                t.type,
+                t.amount,
+                t.status,
+                t.dateCreated,
+                t.merchantTxnId
+            FROM transactions t
+            INNER JOIN users u ON t.userAccountId = u.userId
+            WHERE u.uuid = '{user_uuid}'
+            ORDER BY t.dateCreated DESC
             LIMIT {limit}
         """,
         "description": "Get user's last N transactions",
@@ -140,10 +146,14 @@ PREDEFINED_QUERIES = {
         ],
         "sql": """
             SELECT 
-                id,
-            FROM transactions
-            WHERE debit = '{user_uuid}' and type ='LATE_FEE'
-            ORDER BY dateCreated DESC
+                t.id,
+                t.amount,
+                t.dateCreated,
+                t.status
+            FROM transactions t
+            INNER JOIN users u ON t.userAccountId = u.userId
+            WHERE u.uuid = '{user_uuid}' AND t.type = 'LATE_FEE'
+            ORDER BY t.dateCreated DESC
             LIMIT 1
         """,
         "description": "Get user's most recent late fee"
@@ -174,8 +184,8 @@ PREDEFINED_QUERIES = {
             SELECT 
                 uuid,
                 creditLimit,
-                available_limit,
-                used_limit
+                lpOutstanding,
+                (creditLimit - lpOutstanding) as availableCredit
             FROM users
             WHERE uuid = '{user_uuid}'
         """,
@@ -431,7 +441,7 @@ A) SIMPLE EXPLANATION:
    - No further action needed
 
 B) DATABASE QUERY REQUIRED:
-   - If Confluence mentions: "check database", "query user data", "check transaction status", "verify limits", "user_id", "transaction_id", etc.
+   - If Confluence mentions: "check database", "query user data", "check transaction status", "verify limits", "user id", "transaction id", etc.
    - Action: Execute database query workflow (see Step 3)
 
 C) KIBANA LOG EXPLORATION REQUIRED:
@@ -477,6 +487,8 @@ If Confluence indicates Kibana log exploration is needed:
 IMPORTANT RULES:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ✓ ALWAYS search Confluence FIRST - no exceptions
+✓ Return the response in less than 100 words
+✓ response should be very concise and to the point
 ✓ Let Confluence guidance determine your next action
 ✓ For Kibana logs: Search logs FIRST, create Jira ticket AFTER (at completion)
 ✓ Provide clear, actionable responses without verbose source citations

@@ -46,8 +46,8 @@ def setup_sample_database():
     # Configuration from environment variables
     MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
     MYSQL_USER = os.getenv("MYSQL_USER", "root")
-    MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "password")
-    MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "testdb")
+    MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "YOUR_MYSQL_PASSWORD_HERE")
+    MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypaydb")
     
     print(f"\n{'='*60}")
     print(f"MySQL Sample Database Setup")

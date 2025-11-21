@@ -102,7 +102,7 @@ A) SIMPLE EXPLANATION:
    - No further action needed
 
 B) DATABASE QUERY REQUIRED:
-   - If Confluence mentions: "check database", "query user data", "check transaction status", "verify limits", "user_id", "transaction_id", etc.
+   - If Confluence mentions: "check database", "query user data", "check transaction status", "verify limits", "user id ", "transaction id", etc.
    - Action: Execute database query workflow (see Step 3)
 
 C) KIBANA LOG EXPLORATION REQUIRED:
@@ -365,15 +365,16 @@ PREDEFINED_QUERIES = {
         ],
         "sql": """
             SELECT 
-                transaction_id,
-                transaction_type,
-                amount,
-                status,
-                transaction_date,
-                merchant_name
-            FROM transactions
-            WHERE user_uuid = '{user_uuid}'
-            ORDER BY transaction_date DESC
+                t.id,
+                t.type,
+                t.amount,
+                t.status,
+                t.dateCreated,
+                t.merchantTxnId
+            FROM transactions t
+            INNER JOIN users u ON t.userAccountId = u.userId
+            WHERE u.uuid = '{user_uuid}'
+            ORDER BY t.dateCreated DESC
             LIMIT {limit}
         """,
         "description": "Get user's last N transactions",
@@ -389,14 +390,14 @@ PREDEFINED_QUERIES = {
         ],
         "sql": """
             SELECT 
-                late_fee_id,
-                amount,
-                applied_date,
-                outstanding_amount_at_time,
-                status
-            FROM late_fees
-            WHERE user_uuid = '{user_uuid}'
-            ORDER BY applied_date DESC
+                t.id,
+                t.amount,
+                t.dateCreated,
+                t.status
+            FROM transactions t
+            INNER JOIN users u ON t.userAccountId = u.userId
+            WHERE u.uuid = '{user_uuid}' AND t.type = 'LATE_FEE'
+            ORDER BY t.dateCreated DESC
             LIMIT 1
         """,
         "description": "Get user's most recent late fee"
@@ -410,15 +411,12 @@ PREDEFINED_QUERIES = {
         ],
         "sql": """
             SELECT 
-                user_uuid,
-                account_status,
-                credit_limit,
-                available_limit,
-                kyc_status,
-                account_created_date,
-                last_active_date
+                uuid,
+                status,
+                creditLimit,
+                lpOutstanding
             FROM users
-            WHERE user_uuid = '{user_uuid}'
+            WHERE uuid = '{user_uuid}'
         """,
         "description": "Get user's account status and information"
     },
@@ -431,12 +429,12 @@ PREDEFINED_QUERIES = {
         ],
         "sql": """
             SELECT 
-                user_uuid,
-                credit_limit,
-                available_limit,
-                used_limit
+                uuid,
+                creditLimit,
+                lpOutstanding,
+                (creditLimit - lpOutstanding) as availableCredit
             FROM users
-            WHERE user_uuid = '{user_uuid}'
+            WHERE uuid = '{user_uuid}'
         """,
         "description": "Get user's credit limit information"
     },
@@ -449,15 +447,17 @@ PREDEFINED_QUERIES = {
         ],
         "sql": """
             SELECT 
-                payment_id,
-                amount,
-                payment_date,
-                payment_method,
-                status,
-                transaction_ref
-            FROM payments
-            WHERE user_uuid = '{user_uuid}'
-            ORDER BY payment_date DESC
+                t.id,
+                t.type,
+                t.amount,
+                t.status,
+                t.dateCreated,
+                t.paymentMode
+            FROM transactions t
+            INNER JOIN users u ON t.userAccountId = u.userId
+            WHERE u.uuid = '{user_uuid}' 
+                AND t.type IN ('PAYMENT', 'REPAYMENT', 'EMI')
+            ORDER BY t.dateCreated DESC
             LIMIT {limit}
         """,
         "description": "Get user's payment history",
@@ -624,9 +624,9 @@ def log_timing(operation_name):
 # MySQL connection config for chat history
 MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
-MYSQL_USER = os.getenv("MYSQL_USER", "user")
-MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "root")
-MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypay")
+MYSQL_USER = os.getenv("MYSQL_USER", "root")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "YOUR_MYSQL_PASSWORD_HERE")
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypaydb")
 
 # Flask server port
 FLASK_PORT = 5001
@@ -869,29 +869,29 @@ class ChatbotService:
                 )
             ))
             
-            # Elastic MCP Client (optional) - DISABLED for now
-            # if elastic_config:
-            #     ChatbotService._elastic_mcp = MCPClient(lambda: stdio_client(
-            #         StdioServerParameters(
-            #             command=elastic_config['command'],
-            #             args=elastic_config['args'],
-            #             env=elastic_config['env'],
-            #             cwd=elastic_dir
-            #         )
-            #     ))
-            #     logger.info("✅ Elastic MCP configured")
+            # Elastic MCP Client (optional)
+            if elastic_config:
+                ChatbotService._elastic_mcp = MCPClient(lambda: stdio_client(
+                    StdioServerParameters(
+                        command=elastic_config['command'],
+                        args=elastic_config['args'],
+                        env=elastic_config['env'],
+                        cwd=elastic_dir
+                    )
+                ))
+                logger.info("✅ Elastic MCP configured")
             
-            # Jira MCP Client (optional) - DISABLED for now
-            # if jira_config:
-            #     ChatbotService._jira_mcp = MCPClient(lambda: stdio_client(
-            #         StdioServerParameters(
-            #             command=jira_config['command'],
-            #             args=jira_config['args'],
-            #             env=jira_config['env'],
-            #             cwd=jira_dir
-            #         )
-            #     ))
-            #     logger.info("✅ Jira MCP configured")
+            # Jira MCP Client (optional)
+            if jira_config:
+                ChatbotService._jira_mcp = MCPClient(lambda: stdio_client(
+                    StdioServerParameters(
+                        command=jira_config['command'],
+                        args=jira_config['args'],
+                        env=jira_config['env'],
+                        cwd=jira_dir
+                    )
+                ))
+                logger.info("✅ Jira MCP configured")
             
             logger.info(f"⏱️  MCP clients created in {(time.time() - mcp_start) * 1000:.2f}ms")
             
