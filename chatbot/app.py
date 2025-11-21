@@ -29,32 +29,86 @@ from auth import (
 # Import query validator
 from query_validator import QueryValidator, get_safety_instructions
 
-# Add the mysql-mcp-server path to import its modules
-sys.path.insert(0, '/Users/vaibhav.manjule/Documents/heckathon/mysql-mcp-server')
+# Add the parent directory to import lazypay_agent
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from strands import Agent
+from strands import Agent, tool
 from strands.models import BedrockModel
 from strands.tools.mcp import MCPClient
 from mcp import stdio_client, StdioServerParameters
-from utility import Utility
 
-# Import configuration from MySQL MCP client
-from client import (
-    MCP_JSON_FILE,
-    generate_sql_statement,
-    generate_response
-)
+# Model Configuration (same as lazypay_agent)
+ORCHESTRATOR_MODEL = "apac.anthropic.claude-sonnet-4-20250514-v1:0"
+SQL_GENERATION_MODEL = "apac.anthropic.claude-3-haiku-20240307-v1:0"
+RESPONSE_MODEL = "apac.amazon.nova-lite-v1:0"
+AWS_REGION = "ap-south-1"
 
-# Import prompts configuration
-from prompts_config import (
-    ORCHESTRATOR_SYSTEM_PROMPT,
-    MODEL_CONFIG
-)
+# MCP Configuration Files
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFLUENCE_MCP_CONFIG = os.path.join(BASE_DIR, 'confluence-mcp-server/mcp.json')
+MYSQL_MCP_CONFIG = os.path.join(BASE_DIR, 'mysql-mcp-server/mcp.json')
+ELASTIC_MCP_CONFIG = os.path.join(BASE_DIR, 'elastic/mcp.json')
+JIRA_MCP_CONFIG = os.path.join(BASE_DIR, 'jira-mcp-server/mcp.json')
 
-# Extract model IDs from config
-REASONING_MODEL = MODEL_CONFIG["reasoning_model"]
-SQL_GENERATION_MODEL = MODEL_CONFIG["sql_generation_model"]
-RESPONSE_GENERATION_MODEL = MODEL_CONFIG["response_generation_model"]
+# Import the orchestrator system prompt from lazypay_agent
+ORCHESTRATOR_SYSTEM_PROMPT = """
+You are LazyPay Support Assistant, an intelligent agent designed to help with LazyPay-related queries and problems.
+
+Your workflow:
+
+1. **Understand the Query**: 
+   - Listen carefully to the user's question or problem
+   - Identify if it's about: account status, transactions, limits, errors, technical issues, etc.
+
+2. **Consult Confluence Knowledge Base**:
+   - ALWAYS start by searching Confluence documentation using search_confluence tool
+   - Look for: troubleshooting steps, procedures, known issues, resolution guides
+
+3. **Analyze Confluence Guidance**:
+   - Read the Confluence response carefully
+   - Determine what type of action is needed:
+     * Generic Information: If Confluence provides complete answer, use it
+     * Database Query: If guidance mentions checking user data, transactions, limits, status, etc.
+     * Log Analysis: If guidance mentions checking logs, errors, API traces, debugging issues
+     * Jira Ticket: If log analysis is needed, create a Jira ticket to track the investigation
+
+4. **Execute Required Actions**:
+   - If DATABASE QUERY needed:
+     a) First use get_tables or query_builder_helper to understand available tables
+     b) Use generate_sql_from_requirements to create the SQL query
+     c) Execute the query using execute_query from MySQL MCP
+     d) Analyze the results
+   
+   - If LOG ANALYSIS needed:
+     a) FIRST create a Jira ticket using create_jira_ticket to track the investigation
+     b) THEN use Elastic MCP tools to search logs
+     c) Look for errors, exceptions, API traces, request/response data
+     d) Analyze log patterns and identify root causes
+     e) Report findings and reference the Jira ticket created
+   
+   - If GENERIC INFO sufficient:
+     a) Use the Confluence information directly
+     b) Format it clearly for the user
+
+5. **Provide Comprehensive Response**:
+   - Combine information from Confluence, database, and logs (as needed)
+   - Give clear, actionable answers
+   - Include relevant data, next steps, or recommendations
+   - Always cite sources (Confluence page titles/URLs, log entries)
+   - If a Jira ticket was created, mention the ticket key for tracking (e.g., PRSU-123)
+
+Decision Rules:
+- If Confluence mentions "check database" or "query user table" → Execute DB queries
+- If Confluence mentions "check logs" or "search Kibana/Elastic" → Create Jira ticket FIRST, then use Elastic MCP
+- If user reports errors, exceptions, API failures → Create Jira ticket FIRST, then check logs
+- If debugging or troubleshooting technical issues → Create Jira ticket, then check both DB and logs
+- If Confluence provides complete procedural answer → Use it directly
+- If user asks for specific data (balance, limits, status) → Always query database
+- IMPORTANT: Whenever you need to search logs in Kibana/Elastic, create a Jira ticket FIRST to track the investigation
+
+Remember: Always be helpful, accurate, and thorough. If you need more information, ask the user.
+When log analysis is required, ALWAYS create a Jira ticket FIRST before searching logs.
+"""
 
 app = Flask(__name__)
 app.secret_key = JWT_SECRET  # Use same secret as JWT
@@ -70,7 +124,79 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-util = Utility()
+# Helper function to load MCP config
+def load_config(file_path):
+    """Load configuration from JSON file."""
+    try:
+        with open(file_path, 'r') as f:
+            return json.load(f)
+    except Exception as e:
+        logger.error(f"Error loading config from {file_path}: {e}")
+        return None
+
+# SQL generation helper
+def clean_sql_string(sql):
+    """Clean SQL string by removing markdown code blocks."""
+    import re
+    pattern = r'```sql\n(.*?)```'
+    cleaned_string = re.search(pattern, sql, flags=re.DOTALL)
+    if cleaned_string:
+        return cleaned_string.group(1).strip()
+    pattern = r'```\n?(.*?)```'
+    cleaned_string = re.search(pattern, sql, flags=re.DOTALL)
+    if cleaned_string:
+        return cleaned_string.group(1).strip()
+    return sql.strip()
+
+@tool
+def generate_sql_from_requirements(user_query: str, confluence_guidance: str, table_schema: str) -> str:
+    """
+    Generate a SQL query based on user requirements, Confluence guidance, and database schema.
+    """
+    logger.info("Generating SQL query from requirements")
+    
+    SYSTEM_PROMPT = """
+    You are an expert SQL developer specializing in MySQL for LazyPay systems.
+    
+    SQL Generation Rules:
+    - Output ONLY the SQL statement, with no additional text or formatting
+    - Do not add any decorators, code blocks, or markdown around the query
+    - Generate MySQL-compatible SQL queries using MySQL functions and syntax
+    - Always use explicit column names instead of SELECT *
+    - Use proper JOIN syntax when querying multiple tables
+    - Use DATE(), YEAR(), MONTH(), DAY() functions for date filtering
+    - Use LIMIT clause to restrict results when appropriate
+    - Use aggregate functions properly: COUNT(), SUM(), AVG(), MAX(), MIN()
+    - Always handle NULL values appropriately using IS NULL or IS NOT NULL
+    
+    Context: You are generating queries to help resolve LazyPay customer support issues.
+    """
+    
+    formatted_query = f"""Generate MySQL SQL query for the following:
+
+User Query: {user_query}
+
+Confluence Guidance: {confluence_guidance}
+
+Database Schema: {table_schema}
+
+Generate the SQL query needed to retrieve the required information:"""
+    
+    try:
+        sql_gen_model = BedrockModel(model_id=SQL_GENERATION_MODEL)
+        sql_agent = Agent(
+            system_prompt=SYSTEM_PROMPT,
+            model=sql_gen_model,
+            tools=[]
+        )
+        
+        agent_response = sql_agent(formatted_query)
+        sql = clean_sql_string(str(agent_response))
+        logger.info(f"Generated SQL: {sql}")
+        return sql
+    except Exception as e:
+        logger.error(f"Error generating SQL: {e}")
+        return f"Error generating SQL: {e}"
 
 # Performance timing decorator
 def log_timing(operation_name):
@@ -89,9 +215,9 @@ def log_timing(operation_name):
 # MySQL connection config for chat history
 MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
-MYSQL_USER = os.getenv("MYSQL_USER", "user")
-MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "root")
-MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypay")
+MYSQL_USER = os.getenv("MYSQL_USER", "root")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "YOUR_MYSQL_PASSWORD_HERE")
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypaydb")
 
 @log_timing("DB Connection")
 def get_db_connection():
@@ -226,19 +352,22 @@ def get_recent_sessions(limit=10):
         return []
 
 class ChatbotService:
-    """LazyPay Assistant - Handles intelligent interactions with LazyPay MySQL database"""
+    """LazyPay Assistant - Handles intelligent interactions with all LazyPay systems (Confluence, MySQL, Elastic, Jira)"""
     
     # Class-level (singleton) variables for caching
     _agent = None
-    _mcp_client = None
+    _confluence_mcp = None
+    _mysql_mcp = None
+    _elastic_mcp = None
+    _jira_mcp = None
     _initialized = False
     _initialization_lock = False
     
     def __init__(self):
-        self.mcp_json_path = '/Users/vaibhav.manjule/Documents/heckathon/mysql-mcp-server/mcp.json'
+        pass
         
     def initialize_agent(self):
-        """Initialize the MySQL query agent with MCP tools (singleton pattern)"""
+        """Initialize the LazyPay agent with all MCP tools (singleton pattern)"""
         # Return cached agent if already initialized
         if ChatbotService._initialized and ChatbotService._agent is not None:
             logger.info("⚡ Using cached agent (0ms)")
@@ -254,47 +383,118 @@ class ChatbotService:
         # Begin initialization
         ChatbotService._initialization_lock = True
         start_time = time.time()
-        logger.info("🔧 Initializing agent (first time)...")
+        logger.info("🔧 Initializing LazyPay Agent with all MCPs...")
         
         try:
-            # Load MCP configuration
+            # Load all MCP configurations
             config_start = time.time()
-            mcp_json = util.load_mcp_json(self.mcp_json_path)
-            logger.info(f"⏱️  MCP config loaded in {(time.time() - config_start) * 1000:.2f}ms")
+            confluence_config = load_config(CONFLUENCE_MCP_CONFIG)
+            mysql_config = load_config(MYSQL_MCP_CONFIG)
+            elastic_config = load_config(ELASTIC_MCP_CONFIG)
+            jira_config = load_config(JIRA_MCP_CONFIG)
+            logger.info(f"⏱️  MCP configs loaded in {(time.time() - config_start) * 1000:.2f}ms")
             
-            if not mcp_json:
-                raise Exception("Could not load mcp.json configuration")
+            if not confluence_config or not mysql_config:
+                raise Exception("Could not load required MCP configurations (Confluence, MySQL)")
             
-            # Create MCP client
+            # Get absolute paths to MCP server directories
+            confluence_dir = os.path.join(BASE_DIR, 'confluence-mcp-server')
+            mysql_dir = os.path.join(BASE_DIR, 'mysql-mcp-server')
+            elastic_dir = os.path.join(BASE_DIR, 'elastic')
+            jira_dir = os.path.join(BASE_DIR, 'jira-mcp-server')
+            
+            # Create MCP clients
             mcp_start = time.time()
-            ChatbotService._mcp_client = MCPClient(lambda: stdio_client(
+            
+            # Confluence MCP Client (required)
+            ChatbotService._confluence_mcp = MCPClient(lambda: stdio_client(
                 StdioServerParameters(
-                    command=mcp_json['command'],
-                    args=mcp_json['args'],
-                    env=mcp_json['env']
+                    command=confluence_config['command'],
+                    args=confluence_config['args'],
+                    env=confluence_config['env'],
+                    cwd=confluence_dir
                 )
             ))
-            logger.info(f"⏱️  MCP client created in {(time.time() - mcp_start) * 1000:.2f}ms")
             
-            # Initialize MCP client and get tools
+            # MySQL MCP Client (required)
+            ChatbotService._mysql_mcp = MCPClient(lambda: stdio_client(
+                StdioServerParameters(
+                    command=mysql_config['command'],
+                    args=mysql_config['args'],
+                    env=mysql_config['env'],
+                    cwd=mysql_dir
+                )
+            ))
+            
+            # Elastic MCP Client (optional)
+            if elastic_config:
+                ChatbotService._elastic_mcp = MCPClient(lambda: stdio_client(
+                    StdioServerParameters(
+                        command=elastic_config['command'],
+                        args=elastic_config['args'],
+                        env=elastic_config['env'],
+                        cwd=elastic_dir
+                    )
+                ))
+                logger.info("✅ Elastic MCP configured")
+            
+            # Jira MCP Client (optional)
+            if jira_config:
+                ChatbotService._jira_mcp = MCPClient(lambda: stdio_client(
+                    StdioServerParameters(
+                        command=jira_config['command'],
+                        args=jira_config['args'],
+                        env=jira_config['env'],
+                        cwd=jira_dir
+                    )
+                ))
+                logger.info("✅ Jira MCP configured")
+            
+            logger.info(f"⏱️  MCP clients created in {(time.time() - mcp_start) * 1000:.2f}ms")
+            
+            # Initialize MCP clients and get tools
             tools_start = time.time()
-            ChatbotService._mcp_client.__enter__()
-            tools = [generate_sql_statement, generate_response]
-            tools += ChatbotService._mcp_client.list_tools_sync()
-            logger.info(f"⏱️  MCP tools loaded ({len(tools)} tools) in {(time.time() - tools_start) * 1000:.2f}ms")
             
-            # Create reasoning agent
+            # Enter context managers for all available MCPs
+            ChatbotService._confluence_mcp.__enter__()
+            ChatbotService._mysql_mcp.__enter__()
+            
+            confluence_tools = ChatbotService._confluence_mcp.list_tools_sync()
+            mysql_tools = ChatbotService._mysql_mcp.list_tools_sync()
+            logger.info(f"✅ Confluence tools: {len(confluence_tools)}")
+            logger.info(f"✅ MySQL tools: {len(mysql_tools)}")
+            
+            elastic_tools = []
+            if ChatbotService._elastic_mcp:
+                ChatbotService._elastic_mcp.__enter__()
+                elastic_tools = ChatbotService._elastic_mcp.list_tools_sync()
+                logger.info(f"✅ Elastic tools: {len(elastic_tools)}")
+            
+            jira_tools = []
+            if ChatbotService._jira_mcp:
+                ChatbotService._jira_mcp.__enter__()
+                jira_tools = ChatbotService._jira_mcp.list_tools_sync()
+                logger.info(f"✅ Jira tools: {len(jira_tools)}")
+            
+            # Combine all tools
+            custom_tools = [generate_sql_from_requirements]
+            all_tools = custom_tools + confluence_tools + mysql_tools + elastic_tools + jira_tools
+            
+            logger.info(f"⏱️  Total tools loaded: {len(all_tools)} in {(time.time() - tools_start) * 1000:.2f}ms")
+            
+            # Create orchestrator agent
             agent_start = time.time()
-            reasoning_model = BedrockModel(model_id=REASONING_MODEL)
+            orchestrator_model = BedrockModel(model_id=ORCHESTRATOR_MODEL)
             ChatbotService._agent = Agent(
                 system_prompt=ORCHESTRATOR_SYSTEM_PROMPT,
-                model=reasoning_model,
-                tools=tools
+                model=orchestrator_model,
+                tools=all_tools
             )
             logger.info(f"⏱️  Agent created in {(time.time() - agent_start) * 1000:.2f}ms")
             
             total_time = (time.time() - start_time) * 1000
-            logger.info(f"✅ Agent initialization complete in {total_time:.2f}ms")
+            logger.info(f"✅ LazyPay Agent initialization complete in {total_time:.2f}ms")
+            logger.info(f"   - Confluence: ✅ | MySQL: ✅ | Elastic: {'✅' if elastic_tools else '⚠️'} | Jira: {'✅' if jira_tools else '⚠️'}")
             
             ChatbotService._initialized = True
             return ChatbotService._agent
@@ -371,14 +571,27 @@ class ChatbotService:
     @classmethod
     def cleanup(cls):
         """Cleanup resources (class method for singleton)"""
-        if cls._mcp_client:
-            try:
-                cls._mcp_client.__exit__(None, None, None)
-                logger.info("🧹 MCP client cleaned up")
-            except Exception as e:
-                logger.error(f"Error during cleanup: {e}")
+        try:
+            if cls._confluence_mcp:
+                cls._confluence_mcp.__exit__(None, None, None)
+                logger.info("🧹 Confluence MCP cleaned up")
+            if cls._mysql_mcp:
+                cls._mysql_mcp.__exit__(None, None, None)
+                logger.info("🧹 MySQL MCP cleaned up")
+            if cls._elastic_mcp:
+                cls._elastic_mcp.__exit__(None, None, None)
+                logger.info("🧹 Elastic MCP cleaned up")
+            if cls._jira_mcp:
+                cls._jira_mcp.__exit__(None, None, None)
+                logger.info("🧹 Jira MCP cleaned up")
+        except Exception as e:
+            logger.error(f"Error during cleanup: {e}")
+        
         cls._agent = None
-        cls._mcp_client = None
+        cls._confluence_mcp = None
+        cls._mysql_mcp = None
+        cls._elastic_mcp = None
+        cls._jira_mcp = None
         cls._initialized = False
 
 # Initialize chatbot service
