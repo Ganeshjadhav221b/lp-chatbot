@@ -16,6 +16,8 @@ from mysql.connector import Error
 import time
 from functools import wraps
 import logging
+import subprocess
+import signal
 
 # Import authentication module
 from auth import (
@@ -218,6 +220,33 @@ MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
 MYSQL_USER = os.getenv("MYSQL_USER", "root")
 MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "YOUR_MYSQL_PASSWORD_HERE")
 MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "lazypaydb")
+
+# Flask server port
+FLASK_PORT = 5001
+
+def kill_port(port):
+    """Kill any process using the specified port"""
+    try:
+        # Find process using the port
+        result = subprocess.run(
+            ['lsof', '-ti', f':{port}'],
+            capture_output=True,
+            text=True
+        )
+        
+        if result.stdout.strip():
+            pids = result.stdout.strip().split('\n')
+            for pid in pids:
+                try:
+                    os.kill(int(pid), signal.SIGKILL)
+                    logger.info(f"🔪 Killed process {pid} using port {port}")
+                except ProcessLookupError:
+                    pass
+            return True
+        return False
+    except Exception as e:
+        logger.warning(f"Could not kill port {port}: {e}")
+        return False
 
 @log_timing("DB Connection")
 def get_db_connection():
@@ -880,9 +909,17 @@ def performance_info():
 
 if __name__ == '__main__':
     try:
-        port = int(os.getenv('PORT', 5001))
-        print("🚀 Starting LazyPay Assistant Service...")
-        print("💳 LazyPay Database: lazypay")
+        port = int(os.getenv('PORT', FLASK_PORT))
+        
+        # Kill any process using the port before starting
+        print(f"🔍 Checking port {port}...")
+        if kill_port(port):
+            print(f"✅ Port {port} is now free")
+        else:
+            print(f"✅ Port {port} is available")
+        
+        print("\n🚀 Starting LazyPay Assistant Service...")
+        print("💳 LazyPay Database: lazypaydb")
         print("🤖 AI Models: Claude Sonnet 4, Claude Haiku, Nova Lite")
         print(f"🌐 Server: http://localhost:{port}")
         print("\n⏳ Initializing LazyPay Assistant (this may take a few seconds)...")
