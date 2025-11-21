@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-MySQL Chatbot Service
-A modern web-based chatbot interface that queries MySQL database using natural language
+LazyPay Assistant Service
+A modern web-based AI assistant that helps users query and understand LazyPay data using natural language
 """
 
 from flask import Flask, render_template, request, jsonify, session
@@ -28,14 +28,21 @@ from utility import Utility
 
 # Import configuration from MySQL MCP client
 from client import (
-    REASONING_MODEL,
-    SQL_GENERATION_MODEL,
-    RESPONSE_GENERATION_MODEL,
     MCP_JSON_FILE,
-    ORCHESTRATOR_SYSTEM_PROMPT,
     generate_sql_statement,
     generate_response
 )
+
+# Import prompts configuration
+from prompts_config import (
+    ORCHESTRATOR_SYSTEM_PROMPT,
+    MODEL_CONFIG
+)
+
+# Extract model IDs from config
+REASONING_MODEL = MODEL_CONFIG["reasoning_model"]
+SQL_GENERATION_MODEL = MODEL_CONFIG["sql_generation_model"]
+RESPONSE_GENERATION_MODEL = MODEL_CONFIG["response_generation_model"]
 
 app = Flask(__name__)
 app.secret_key = 'your-secret-key-change-this-in-production'
@@ -195,63 +202,81 @@ def get_recent_sessions(limit=10):
         return []
 
 class ChatbotService:
-    """Handles chatbot interactions with MySQL database"""
+    """LazyPay Assistant - Handles intelligent interactions with LazyPay MySQL database"""
+    
+    # Class-level (singleton) variables for caching
+    _agent = None
+    _mcp_client = None
+    _initialized = False
+    _initialization_lock = False
     
     def __init__(self):
         self.mcp_json_path = '/Users/vaibhav.manjule/Documents/heckathon/mysql-mcp-server/mcp.json'
-        self.agent = None
-        self.mcp_client = None
         
     def initialize_agent(self):
-        """Initialize the MySQL query agent with MCP tools"""
-        start_time = time.time()
-        
-        if self.agent is not None:
+        """Initialize the MySQL query agent with MCP tools (singleton pattern)"""
+        # Return cached agent if already initialized
+        if ChatbotService._initialized and ChatbotService._agent is not None:
             logger.info("⚡ Using cached agent (0ms)")
-            return self.agent
+            return ChatbotService._agent
         
-        logger.info("🔧 Initializing agent...")
+        # Prevent multiple simultaneous initializations
+        if ChatbotService._initialization_lock:
+            logger.info("⏳ Waiting for agent initialization to complete...")
+            while ChatbotService._initialization_lock:
+                time.sleep(0.1)
+            return ChatbotService._agent
         
-        # Load MCP configuration
-        config_start = time.time()
-        mcp_json = util.load_mcp_json(self.mcp_json_path)
-        logger.info(f"⏱️  MCP config loaded in {(time.time() - config_start) * 1000:.2f}ms")
+        # Begin initialization
+        ChatbotService._initialization_lock = True
+        start_time = time.time()
+        logger.info("🔧 Initializing agent (first time)...")
         
-        if not mcp_json:
-            raise Exception("Could not load mcp.json configuration")
-        
-        # Create MCP client
-        mcp_start = time.time()
-        self.mcp_client = MCPClient(lambda: stdio_client(
-            StdioServerParameters(
-                command=mcp_json['command'],
-                args=mcp_json['args'],
-                env=mcp_json['env']
+        try:
+            # Load MCP configuration
+            config_start = time.time()
+            mcp_json = util.load_mcp_json(self.mcp_json_path)
+            logger.info(f"⏱️  MCP config loaded in {(time.time() - config_start) * 1000:.2f}ms")
+            
+            if not mcp_json:
+                raise Exception("Could not load mcp.json configuration")
+            
+            # Create MCP client
+            mcp_start = time.time()
+            ChatbotService._mcp_client = MCPClient(lambda: stdio_client(
+                StdioServerParameters(
+                    command=mcp_json['command'],
+                    args=mcp_json['args'],
+                    env=mcp_json['env']
+                )
+            ))
+            logger.info(f"⏱️  MCP client created in {(time.time() - mcp_start) * 1000:.2f}ms")
+            
+            # Initialize MCP client and get tools
+            tools_start = time.time()
+            ChatbotService._mcp_client.__enter__()
+            tools = [generate_sql_statement, generate_response]
+            tools += ChatbotService._mcp_client.list_tools_sync()
+            logger.info(f"⏱️  MCP tools loaded ({len(tools)} tools) in {(time.time() - tools_start) * 1000:.2f}ms")
+            
+            # Create reasoning agent
+            agent_start = time.time()
+            reasoning_model = BedrockModel(model_id=REASONING_MODEL)
+            ChatbotService._agent = Agent(
+                system_prompt=ORCHESTRATOR_SYSTEM_PROMPT,
+                model=reasoning_model,
+                tools=tools
             )
-        ))
-        logger.info(f"⏱️  MCP client created in {(time.time() - mcp_start) * 1000:.2f}ms")
-        
-        # Initialize MCP client and get tools
-        tools_start = time.time()
-        self.mcp_client.__enter__()
-        tools = [generate_sql_statement, generate_response]
-        tools += self.mcp_client.list_tools_sync()
-        logger.info(f"⏱️  MCP tools loaded ({len(tools)} tools) in {(time.time() - tools_start) * 1000:.2f}ms")
-        
-        # Create reasoning agent
-        agent_start = time.time()
-        reasoning_model = BedrockModel(model_id=REASONING_MODEL)
-        self.agent = Agent(
-            system_prompt=ORCHESTRATOR_SYSTEM_PROMPT,
-            model=reasoning_model,
-            tools=tools
-        )
-        logger.info(f"⏱️  Agent created in {(time.time() - agent_start) * 1000:.2f}ms")
-        
-        total_time = (time.time() - start_time) * 1000
-        logger.info(f"✅ Agent initialization complete in {total_time:.2f}ms")
-        
-        return self.agent
+            logger.info(f"⏱️  Agent created in {(time.time() - agent_start) * 1000:.2f}ms")
+            
+            total_time = (time.time() - start_time) * 1000
+            logger.info(f"✅ Agent initialization complete in {total_time:.2f}ms")
+            
+            ChatbotService._initialized = True
+            return ChatbotService._agent
+            
+        finally:
+            ChatbotService._initialization_lock = False
     
     def query(self, user_message):
         """Process a user query and return response"""
@@ -293,16 +318,43 @@ class ChatbotService:
                 "timestamp": datetime.now().isoformat()
             }
     
-    def cleanup(self):
-        """Cleanup resources"""
-        if self.mcp_client:
+    @classmethod
+    def cleanup(cls):
+        """Cleanup resources (class method for singleton)"""
+        if cls._mcp_client:
             try:
-                self.mcp_client.__exit__(None, None, None)
-            except:
-                pass
+                cls._mcp_client.__exit__(None, None, None)
+                logger.info("🧹 MCP client cleaned up")
+            except Exception as e:
+                logger.error(f"Error during cleanup: {e}")
+        cls._agent = None
+        cls._mcp_client = None
+        cls._initialized = False
 
 # Initialize chatbot service
 chatbot = ChatbotService()
+
+def initialize_chatbot_on_startup():
+    """Pre-initialize the agent at startup for faster first request"""
+    logger.info("=" * 80)
+    logger.info("🚀 CHATBOT STARTUP INITIALIZATION")
+    logger.info("=" * 80)
+    try:
+        start = time.time()
+        chatbot.initialize_agent()
+        duration = (time.time() - start) * 1000
+        
+        logger.info("=" * 80)
+        logger.info(f"✅ CHATBOT READY! Initialization: {duration:.2f}ms")
+        logger.info("⚡ All subsequent requests will use cached agent (0ms init time)")
+        logger.info("=" * 80)
+        return True
+    except Exception as e:
+        logger.error("=" * 80)
+        logger.error(f"❌ STARTUP INITIALIZATION FAILED: {e}")
+        logger.error("⚠️  Agent will initialize on first request instead")
+        logger.error("=" * 80)
+        return False
 
 @app.route('/')
 def index():
@@ -420,25 +472,59 @@ def health():
     """Health check endpoint"""
     return jsonify({
         "status": "healthy",
-        "service": "MySQL Chatbot",
-        "timestamp": datetime.now().isoformat()
+        "service": "LazyPay Assistant",
+        "timestamp": datetime.now().isoformat(),
+        "agent_cached": ChatbotService._initialized
+    })
+
+@app.route('/api/performance', methods=['GET'])
+def performance_info():
+    """Get performance and configuration information"""
+    return jsonify({
+        "agent_status": {
+            "initialized": ChatbotService._initialized,
+            "cached": ChatbotService._agent is not None,
+            "initialization_mode": "startup" if ChatbotService._initialized else "on-demand"
+        },
+        "models": {
+            "reasoning": REASONING_MODEL,
+            "sql_generation": SQL_GENERATION_MODEL,
+            "response_generation": RESPONSE_GENERATION_MODEL
+        },
+        "optimizations": {
+            "agent_caching": "enabled",
+            "mcp_tools_caching": "enabled",
+            "startup_initialization": "enabled"
+        },
+        "prompts_config": {
+            "location": "/Users/vaibhav.manjule/Documents/heckathon/chatbot/prompts_config.py",
+            "customizable": True,
+            "available_custom_prompts": ["data_analysis", "business_intelligence", "technical_debug"]
+        }
     })
 
 if __name__ == '__main__':
     try:
         port = int(os.getenv('PORT', 5001))
-        print("🚀 Starting MySQL Chatbot Service...")
-        print("📊 Database: lazypay")
+        print("🚀 Starting LazyPay Assistant Service...")
+        print("💳 LazyPay Database: lazypay")
         print("🤖 AI Models: Claude Sonnet 4, Claude Haiku, Nova Lite")
         print(f"🌐 Server: http://localhost:{port}")
-        print("\nPress Ctrl+C to stop the server\n")
+        print("\n⏳ Initializing LazyPay Assistant (this may take a few seconds)...")
         
-        app.run(host='0.0.0.0', port=port, debug=True, threaded=True)
+        # Pre-initialize agent for faster first request
+        if initialize_chatbot_on_startup():
+            print("✅ Agent ready!\n")
+            print("Press Ctrl+C to stop the server\n")
+        else:
+            print("⚠️  Agent initialization failed, will retry on first request\n")
+        
+        app.run(host='0.0.0.0', port=port, debug=True, threaded=True, use_reloader=False)
     except KeyboardInterrupt:
         print("\n\n🛑 Stopping server...")
-        chatbot.cleanup()
+        ChatbotService.cleanup()
         print("✓ Cleanup complete. Goodbye!")
     except Exception as e:
         print(f"\n❌ Error: {e}")
-        chatbot.cleanup()
+        ChatbotService.cleanup()
 

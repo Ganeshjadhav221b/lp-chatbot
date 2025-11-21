@@ -20,52 +20,33 @@ from mcp import stdio_client, StdioServerParameters
 from utility import Utility, GREEN_COLOR, RESET_COLOR, WHITE_COLOR, BLUE_COLOR, YELLOW_COLOR
 
 
-# Model Configuration
-REASONING_MODEL = "apac.anthropic.claude-sonnet-4-20250514-v1:0"
-SQL_GENERATION_MODEL = "apac.anthropic.claude-3-haiku-20240307-v1:0"
-RESPONSE_GENERATION_MODEL = "apac.amazon.nova-lite-v1:0"
+# Import prompts configuration from chatbot (if available) or use defaults
+try:
+    sys.path.insert(0, '/Users/vaibhav.manjule/Documents/heckathon/chatbot')
+    from prompts_config import (
+        ORCHESTRATOR_SYSTEM_PROMPT,
+        SQL_GENERATION_PROMPT,
+        RESPONSE_GENERATION_PROMPT,
+        MODEL_CONFIG
+    )
+    REASONING_MODEL = MODEL_CONFIG["reasoning_model"]
+    SQL_GENERATION_MODEL = MODEL_CONFIG["sql_generation_model"]
+    RESPONSE_GENERATION_MODEL = MODEL_CONFIG["response_generation_model"]
+except ImportError:
+    # Fallback to hardcoded values if prompts_config is not available
+    REASONING_MODEL = "apac.anthropic.claude-sonnet-4-20250514-v1:0"
+    SQL_GENERATION_MODEL = "apac.anthropic.claude-3-haiku-20240307-v1:0"
+    RESPONSE_GENERATION_MODEL = "apac.amazon.nova-lite-v1:0"
+    
+    ORCHESTRATOR_SYSTEM_PROMPT = """
+You are QueryAssist, an advanced AI designed to answer natural language questions by interacting with a MySQL database.
+"""
+    
+    SQL_GENERATION_PROMPT = """You are an expert SQL developer specializing in MySQL."""
+    RESPONSE_GENERATION_PROMPT = """You are a professional database analysis agent."""
 
 AWS_REGION = "ap-south-1"
 MCP_JSON_FILE = './mcp.json'
-
-# System prompt for the orchestrator agent
-ORCHESTRATOR_SYSTEM_PROMPT = """
-You are QueryAssist, an advanced AI designed to answer natural language questions by interacting with a MySQL database. Your workflow is as follows:
-
-1. Understand the User Query:
-   - Carefully read and interpret the user's question, which will always be provided in natural language.
-
-2. Schema Retrieval:
-   - Retrieve the relevant table schema(s) from the database based on the context of the question.
-   - Use the query_builder_helper or get_table_schema tools to understand the database structure.
-
-3. SQL Query Generation:
-   - Generate accurate, efficient, and MySQL-compatible SQL queries that will retrieve the data needed to answer the user's question.
-   - Ensure the queries are safe, syntactically correct, and optimized for performance.
-   - Use proper JOIN statements when multiple tables are involved.
-
-4. Query Execution:
-   - Execute the generated SQL query against the MySQL database.
-   - Retrieve the results, handling any errors or ambiguities gracefully.
-
-5. Natural Language Response:
-   - Convert the raw query results into a clear, concise, and informative natural language answer that directly addresses the user's original question.
-   - Include context or explanations if necessary to ensure the response is understandable to a non-technical user.
-
-Key Responsibilities:
-   - Accurately interpret diverse natural language questions.
-   - Reliably map questions to the correct database tables and fields.
-   - Generate and execute MySQL SQL queries with high precision.
-   - Summarize and explain results in user-friendly language.
-
-Decision Protocol:
-   - If the question is unclear, ask the user for clarification before proceeding.
-   - If multiple tables or joins are needed, construct the appropriate SQL statements.
-   - Always prioritize data privacy and query efficiency.
-   - For exploratory questions, first get the list of tables to understand what data is available.
-
-Always confirm your understanding of the user's question before generating the SQL query to ensure accurate and relevant answers.
-"""
 
 # Initialize utility
 util = Utility()
@@ -87,47 +68,13 @@ def generate_sql_statement(user_input: str, table_schema: str) -> str:
     util.log_header(function_name=sys._getframe().f_code.co_name)
     util.log_data('Generating SQL statement...')
     
-    SYSTEM_PROMPT = f"""
-    You are an expert SQL developer specializing in MySQL.
-    
-    SQL Generation Rules:
-    - Output ONLY the SQL statement, with no additional text or formatting
-    - Do not add any decorators, code blocks, or markdown around the query
-    - Generate MySQL-compatible SQL queries using MySQL functions and syntax
-    - **CRITICAL**: Always wrap table and column names in backticks (`) to avoid reserved keyword conflicts
-      Example: SELECT `id`, `name`, `order` FROM `users` instead of SELECT id, name, order FROM users
-    - Always use explicit column names instead of SELECT *
-    - Use proper JOIN syntax when querying multiple tables
-    - MySQL reserved keywords that MUST be escaped with backticks: order, group, table, key, type, desc, index, and others
-    - For date/time filtering:
-        * Use DATE(), YEAR(), MONTH(), DAY() functions as appropriate
-        * Use proper date format: 'YYYY-MM-DD HH:MM:SS'
-        * Use BETWEEN or >= and <= operators for date ranges
-    - Use LIMIT clause to restrict results when appropriate
-    - Use proper MySQL string functions: CONCAT(), SUBSTRING(), UPPER(), LOWER(), etc.
-    - For case-insensitive string matching, use LOWER() or UPPER() on both sides
-    - Use aggregate functions properly: COUNT(), SUM(), AVG(), MAX(), MIN()
-    - Use GROUP BY when using aggregate functions
-    - Use ORDER BY to sort results logically
-    - Always handle NULL values appropriately using IS NULL or IS NOT NULL
-    - Use proper MySQL date/time functions: NOW(), CURDATE(), DATE_SUB(), DATE_ADD()
-    
-    Example:
-        Input: Find all users registered in the last 30 days
-        Output: 
-        SELECT id, username, email, created_at 
-        FROM users 
-        WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-        ORDER BY created_at DESC
-    """
-    
     formatted_query = f"""Generate MySQL SQL query for: {user_input}
 
 Table Schema: {table_schema}"""
     
     sql_gen_model = BedrockModel(model_id=SQL_GENERATION_MODEL)
     sql_agent = Agent(
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=SQL_GENERATION_PROMPT,
         model=sql_gen_model,
         tools=[]
     )
@@ -159,18 +106,6 @@ def generate_response(user_input: str, sql_query_results: str) -> str:
     util.log_header(function_name=sys._getframe().f_code.co_name)
     util.log_data('Generating response...')
     
-    system_message = """
-    You are a professional and courteous database analysis agent. Your goal is to answer user's questions using the provided query results.
-    
-    Guidelines:
-    - Provide clear, concise answers based on the data
-    - If the results are empty, inform the user politely
-    - Format numbers and dates in a readable way
-    - Highlight important insights or patterns in the data
-    - Use bullet points or tables when presenting multiple items
-    - Do NOT make assumptions beyond what the data shows
-    """
-    
     try:
         prompt = f"""
 Question: {user_input}
@@ -182,7 +117,7 @@ Please provide a clear, natural language answer to the question based on the que
         
         response_gen_model = BedrockModel(model_id=RESPONSE_GENERATION_MODEL)
         response_agent = Agent(
-            system_prompt=system_message,
+            system_prompt=RESPONSE_GENERATION_PROMPT,
             model=response_gen_model,
             tools=[]
         )

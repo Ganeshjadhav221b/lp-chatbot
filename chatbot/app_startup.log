@@ -1,0 +1,36 @@
+INFO:mysql-mcp-server:Connected to MySQL database: lazypay
+INFO:mysql-mcp-server:MySQL MCP Server started
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+🚀 Starting MySQL Chatbot Service...
+📊 Database: lazypay
+🤖 AI Models: Claude Sonnet 4, Claude Haiku, Nova Lite
+🌐 Server: http://localhost:5001
+
+⏳ Initializing agent (this may take a few seconds)...
+✅ Agent ready!
+
+Press Ctrl+C to stop the server
+
+ * Serving Flask app 'app'
+ * Debug mode: on
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mysql-mcp-server:Error executing query: 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'order' at line 1
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-g448ea8j'}
+  warnings.warn(
+INFO:mysql-mcp-server:MySQL connection closed

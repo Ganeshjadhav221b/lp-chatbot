@@ -1,4 +1,4 @@
-// MySQL Chatbot - Frontend JavaScript
+// LazyPay Assistant - Frontend JavaScript
 let sessionId = null;
 let currentMode = 'chat'; // 'chat' or 'voice'
 
@@ -10,11 +10,10 @@ const messageInput = document.getElementById('messageInput');
 const sendBtn = document.getElementById('sendBtn');
 const voiceBtn = document.getElementById('voiceBtn');
 const loadingIndicator = document.getElementById('loadingIndicator');
-const recentList = document.getElementById('recentList');
+const newChatBtn = document.getElementById('newChatBtn');
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
-    loadRecentSessions();
     setupEventListeners();
 });
 
@@ -32,11 +31,6 @@ function setupEventListeners() {
     
     // Voice input
     voiceBtn.addEventListener('click', startVoiceInput);
-    
-    // Back button
-    document.getElementById('backBtn').addEventListener('click', () => {
-        showWelcomeScreen();
-    });
 }
 
 // Start chat with specified mode
@@ -62,7 +56,7 @@ function createNewSession() {
     .then(data => {
         sessionId = data.session_id;
         messagesContainer.innerHTML = '';
-        addBotMessage("Hello! I'm your MySQL database assistant. Ask me anything about your database!");
+        addBotMessage("Hello! I'm LazyPay Assistant. Ask me anything about your LazyPay data!");
     })
     .catch(error => {
         console.error('Error creating session:', error);
@@ -152,7 +146,7 @@ function addBotMessage(text) {
     
     messageDiv.innerHTML = `
         <div class="message-avatar">
-            <i class="fas fa-robot"></i>
+            <img src="/static/images/chatbot.png" alt="LazyPay Bot" class="bot-avatar-img">
         </div>
         <div class="message-bubble">
             <div class="message-content">${formattedText}</div>
@@ -289,12 +283,15 @@ function startVoiceInput() {
 function showWelcomeScreen() {
     welcomeScreen.style.display = 'flex';
     chatScreen.style.display = 'none';
-    loadRecentSessions();
+    newChatBtn.style.display = 'none';
+    messagesContainer.innerHTML = '';
+    sessionId = null;
 }
 
 function showChatScreen() {
     welcomeScreen.style.display = 'none';
     chatScreen.style.display = 'flex';
+    newChatBtn.style.display = 'flex';
     messageInput.focus();
 }
 
