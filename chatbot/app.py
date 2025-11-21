@@ -4,7 +4,7 @@ LazyPay Assistant Service
 A modern web-based AI assistant that helps users query and understand LazyPay data using natural language
 """
 
-from flask import Flask, render_template, request, jsonify, session
+from flask import Flask, render_template, request, jsonify, session, redirect, url_for
 from flask_cors import CORS
 import sys
 import json
@@ -16,6 +16,18 @@ from mysql.connector import Error
 import time
 from functools import wraps
 import logging
+
+# Import authentication module
+from auth import (
+    authenticate_user,
+    token_required,
+    verify_token,
+    get_user_info,
+    JWT_SECRET
+)
+
+# Import query validator
+from query_validator import QueryValidator, get_safety_instructions
 
 # Add the mysql-mcp-server path to import its modules
 sys.path.insert(0, '/Users/vaibhav.manjule/Documents/heckathon/mysql-mcp-server')
@@ -45,8 +57,10 @@ SQL_GENERATION_MODEL = MODEL_CONFIG["sql_generation_model"]
 RESPONSE_GENERATION_MODEL = MODEL_CONFIG["response_generation_model"]
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key-change-this-in-production'
-CORS(app)
+app.secret_key = JWT_SECRET  # Use same secret as JWT
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+CORS(app, supports_credentials=True)
 
 # Configure logging for performance metrics
 logging.basicConfig(
@@ -96,17 +110,27 @@ def get_db_connection():
         return None
 
 @log_timing("Save Session")
-def save_session(session_id):
+def save_session(session_id, user_id=None):
     """Create a new chat session in database"""
     try:
         conn = get_db_connection()
         if not conn:
             return False
         cursor = conn.cursor()
-        cursor.execute(
-            "INSERT INTO chat_sessions (session_id) VALUES (%s) ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP",
-            (session_id,)
-        )
+        
+        if user_id:
+            cursor.execute("""
+                INSERT INTO chat_sessions (session_id, user_id) 
+                VALUES (%s, %s) 
+                ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP
+            """, (session_id, user_id))
+        else:
+            cursor.execute("""
+                INSERT INTO chat_sessions (session_id) 
+                VALUES (%s) 
+                ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP
+            """, (session_id,))
+        
         conn.commit()
         cursor.close()
         conn.close()
@@ -278,10 +302,10 @@ class ChatbotService:
         finally:
             ChatbotService._initialization_lock = False
     
-    def query(self, user_message):
-        """Process a user query and return response"""
+    def query(self, user_message, chat_history=None, user_uuid=None, safety_instructions=None):
+        """Process a user query and return response with chat history context, UUID, and security constraints"""
         query_start = time.time()
-        logger.info(f"📥 Processing query: '{user_message[:50]}...'")
+        logger.info(f"📥 Processing query: '{user_message[:50]}...' (UUID: {user_uuid})")
         
         try:
             # Initialize agent
@@ -290,9 +314,35 @@ class ChatbotService:
             init_time = (time.time() - init_start) * 1000
             logger.info(f"⏱️  Agent initialization: {init_time:.2f}ms")
             
+            # Build context with safety instructions, UUID, and chat history
+            context_message = ""
+            
+            # Add safety instructions FIRST (highest priority)
+            if safety_instructions:
+                context_message = f"{safety_instructions}\n\n"
+                logger.info(f"🔒 Including security constraints for UUID: {user_uuid}")
+            
+            # Add UUID context
+            if user_uuid:
+                context_message += f"[User UUID: {user_uuid}]\n\n"
+                logger.info(f"🆔 Including user UUID in context: {user_uuid}")
+            
+            # Add chat history for context
+            if chat_history and len(chat_history) > 0:
+                history_context = "📜 Recent Conversation Context:\n"
+                for msg in chat_history[-5:]:
+                    role = "User" if msg['role'] == 'user' else "Assistant"
+                    history_context += f"{role}: {msg['content'][:100]}...\n"
+                
+                context_message += f"{history_context}\n\n"
+                logger.info(f"📚 Using chat history context ({len(chat_history)} messages)")
+            
+            # Add the actual user question
+            context_message += f"User Question: {user_message}"
+            
             # Execute query with agent
             exec_start = time.time()
-            response = agent(user_message)
+            response = agent(context_message)
             exec_time = (time.time() - exec_start) * 1000
             logger.info(f"⏱️  Agent execution (SQL + Response): {exec_time:.2f}ms")
             
@@ -358,15 +408,89 @@ def initialize_chatbot_on_startup():
 
 @app.route('/')
 def index():
-    """Serve the main chat interface"""
-    return render_template('index.html')
+    """Serve the login or chat interface based on authentication"""
+    # Check if user has valid token in session
+    if 'token' in session:
+        result = verify_token(session['token'])
+        if result['valid']:
+            return render_template('index.html')
+    
+    # Redirect to login if not authenticated
+    return redirect(url_for('login_page'))
+
+@app.route('/login')
+def login_page():
+    """Serve the login page"""
+    return render_template('login.html')
+
+@app.route('/api/login', methods=['POST'])
+def login():
+    """Authenticate user and create session"""
+    data = request.json
+    mobile = data.get('mobile', '').strip()
+    password = data.get('password', '').strip()
+    
+    if not mobile or not password:
+        return jsonify({"error": "Mobile and password are required"}), 400
+    
+    # Authenticate user
+    result = authenticate_user(mobile, password)
+    
+    if result['success']:
+        # Store token in session
+        session['token'] = result['token']
+        session['user'] = result['user']
+        
+        logger.info(f"✅ User logged in: {mobile} (UUID: {result['user'].get('uuid', 'N/A')})")
+        
+        return jsonify({
+            "success": True,
+            "user": result['user'],
+            "token": result['token'],
+            "message": "Login successful"
+        })
+    else:
+        return jsonify({"error": result['error']}), 401
+
+@app.route('/api/logout', methods=['POST'])
+@token_required
+def logout():
+    """Logout user and clear session"""
+    mobile = request.current_user.get('mobile', 'unknown')
+    session.clear()
+    logger.info(f"👋 User logged out: {mobile}")
+    
+    return jsonify({"success": True, "message": "Logged out successfully"})
+
+@app.route('/api/verify', methods=['GET'])
+@token_required
+def verify():
+    """Verify current session"""
+    user_info = get_user_info(request.current_user['user_id'])
+    
+    return jsonify({
+        "valid": True,
+        "user": {
+            "id": user_info['id'],
+            "username": user_info['username'],
+            "email": user_info['email'],
+            "full_name": user_info['full_name']
+        }
+    })
 
 @app.route('/api/chat', methods=['POST'])
+@token_required
 def chat():
-    """Handle chat messages"""
+    """Handle chat messages (requires authentication)"""
     request_start = time.time()
+    
+    # Get user info from token
+    user_mobile = request.current_user.get('mobile', 'unknown')
+    user_uuid = request.current_user.get('user_uuid')
+    user_id = request.current_user['user_id']
+    
     logger.info("=" * 80)
-    logger.info("🚀 NEW CHAT REQUEST")
+    logger.info(f"🚀 NEW CHAT REQUEST from user: {user_mobile} (UUID: {user_uuid})")
     
     data = request.json
     user_message = data.get('message', '').strip()
@@ -375,27 +499,62 @@ def chat():
     if not user_message:
         return jsonify({"error": "Message is required"}), 400
     
+    # Validate query for security
+    if user_uuid:
+        validator = QueryValidator(str(user_uuid))
+        validation_result = validator.validate_query(user_message)
+        
+        if not validation_result['valid']:
+            logger.warning(f"🚫 Query blocked for user {user_mobile}: {validation_result['reason']}")
+            logger.warning(f"   Query: {user_message[:100]}...")
+            
+            # Save the attempt to database for audit
+            if not session_id:
+                session_id = str(uuid.uuid4())
+                save_session(session_id, user_id)
+            save_message(session_id, "user", user_message)
+            save_message(session_id, "assistant", validation_result['message'])
+            
+            return jsonify({
+                "response": validation_result['message'],
+                "session_id": session_id,
+                "timestamp": datetime.now().isoformat(),
+                "blocked": True,
+                "reason": validation_result['reason']
+            })
+    else:
+        logger.warning("⚠️ No UUID found in token, allowing query without validation")
+    
     # Create or get session
     session_start = time.time()
     if not session_id:
         session_id = str(uuid.uuid4())
-        save_session(session_id)
+        save_session(session_id, user_id)
         logger.info(f"📝 New session created: {session_id}")
     else:
         # Ensure session exists
-        save_session(session_id)
+        save_session(session_id, user_id)
         logger.info(f"📝 Using existing session: {session_id}")
     session_time = (time.time() - session_start) * 1000
     logger.info(f"⏱️  Session handling: {session_time:.2f}ms")
+    
+    # Get chat history for context
+    chat_history = get_session_messages(session_id)
     
     # Save user message to database
     save_msg_start = time.time()
     save_message(session_id, "user", user_message)
     save_msg_time = (time.time() - save_msg_start) * 1000
     
-    # Get bot response
+    # Get bot response with chat history context, UUID, and safety instructions
     query_start = time.time()
-    result = chatbot.query(user_message)
+    safety_instructions = get_safety_instructions(str(user_uuid)) if user_uuid else None
+    result = chatbot.query(
+        user_message, 
+        chat_history=chat_history, 
+        user_uuid=user_uuid,
+        safety_instructions=safety_instructions
+    )
     query_time = (time.time() - query_start) * 1000
     
     if result["success"]:
@@ -411,6 +570,7 @@ def chat():
         # Log comprehensive timing breakdown
         logger.info("📊 TIMING BREAKDOWN:")
         logger.info(f"   • Session setup: {session_time:.2f}ms")
+        logger.info(f"   • Chat history retrieved: {len(chat_history)} messages")
         logger.info(f"   • Save user message: {save_msg_time:.2f}ms")
         logger.info(f"   • Query processing: {query_time:.2f}ms")
         if "metrics" in result:
@@ -424,12 +584,14 @@ def chat():
             "response": bot_response,
             "session_id": session_id,
             "timestamp": result["timestamp"],
+            "user_uuid": user_uuid,
             "performance": {
                 "total_ms": round(total_time, 2),
                 "session_setup_ms": round(session_time, 2),
                 "save_user_message_ms": round(save_msg_time, 2),
                 "query_processing_ms": round(query_time, 2),
-                "save_bot_response_ms": round(save_resp_time, 2)
+                "save_bot_response_ms": round(save_resp_time, 2),
+                "history_messages": len(chat_history)
             }
         })
     else:

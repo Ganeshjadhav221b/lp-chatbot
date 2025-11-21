@@ -79,7 +79,9 @@ body {
     background-clip: text;
 }
 
-#newChatBtn {
+.header-actions {
+    display: flex;
+    gap: 8px;
     position: absolute;
     right: 20px;
 }

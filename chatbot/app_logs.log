@@ -13,68 +13,172 @@ Press Ctrl+C to stop the server
 
  * Serving Flask app 'app'
  * Debug mode: on
--11-21 15:52:48,030 - INFO - ⏱️  MCP tools loaded (6 tools) in 278.77ms
-2025-11-21 15:52:48,039 - INFO - Found credentials in shared credentials file: ~/.aws/credentials
-2025-11-21 15:52:48,115 - INFO - Found token in environment variables.
-2025-11-21 15:52:48,118 - INFO - ⏱️  Agent created in 87.74ms
-2025-11-21 15:52:48,118 - INFO - ✅ Agent initialization complete in 367.04ms
-2025-11-21 15:52:48,118 - INFO - ================================================================================
-2025-11-21 15:52:48,118 - INFO - ✅ CHATBOT READY! Initialization: 367.07ms
-2025-11-21 15:52:48,118 - INFO - ⚡ All subsequent requests will use cached agent (0ms init time)
-2025-11-21 15:52:48,118 - INFO - ================================================================================
-2025-11-21 15:52:48,170 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+ERROR:mysql-mcp-server:Error executing query: 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'order' at line 1
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+21 16:54:29,799 - INFO - ✅ CHATBOT READY! Initialization: 357.74ms
+2025-11-21 16:54:29,799 - INFO - ⚡ All subsequent requests will use cached agent (0ms init time)
+2025-11-21 16:54:29,799 - INFO - ================================================================================
+2025-11-21 16:54:29,887 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
  * Running on all addresses (0.0.0.0)
  * Running on http://127.0.0.1:5001
  * Running on http://172.16.11.50:5001
-2025-11-21 15:52:48,170 - INFO - [33mPress CTRL+C to quit[0m
-2025-11-21 15:52:59,351 - INFO - 127.0.0.1 - - [21/Nov/2025 15:52:59] "GET /health HTTP/1.1" 200 -
-2025-11-21 15:53:09,483 - INFO - ================================================================================
-2025-11-21 15:53:09,483 - INFO - 🚀 NEW CHAT REQUEST
-2025-11-21 15:53:09,511 - INFO - ⏱️  DB Connection took 27.43ms
-2025-11-21 15:53:09,516 - INFO - ⏱️  Save Session took 32.71ms
-2025-11-21 15:53:09,516 - INFO - 📝 New session created: 9f6c8906-8d63-4ec2-9afe-a20cdf8e6705
-2025-11-21 15:53:09,516 - INFO - ⏱️  Session handling: 32.82ms
-2025-11-21 15:53:09,533 - INFO - ⏱️  DB Connection took 17.13ms
-2025-11-21 15:53:09,537 - INFO - ⏱️  Save Message took 20.81ms
-2025-11-21 15:53:09,539 - INFO - 📥 Processing query: 'Hello!...'
-2025-11-21 15:53:09,539 - INFO - ⚡ Using cached agent (0ms)
-2025-11-21 15:53:09,539 - INFO - ⏱️  Agent initialization: 0.10ms
-2025-11-21 15:53:09,540 - INFO - Creating Strands MetricsClient
-2025-11-21 15:53:14,298 - INFO - ⏱️  Agent execution (SQL + Response): 4759.28ms
-2025-11-21 15:53:14,298 - INFO - ✅ Total query processing: 4759.72ms
-2025-11-21 15:53:14,305 - INFO - ⏱️  DB Connection took 6.18ms
-2025-11-21 15:53:14,306 - INFO - ⏱️  Save Message took 7.75ms
-2025-11-21 15:53:14,306 - INFO - 📊 TIMING BREAKDOWN:
-2025-11-21 15:53:14,306 - INFO -    • Session setup: 32.82ms
-2025-11-21 15:53:14,306 - INFO -    • Save user message: 22.68ms
-2025-11-21 15:53:14,306 - INFO -    • Query processing: 4759.76ms
-2025-11-21 15:53:14,306 - INFO -      - Agent init: 0.10ms
-2025-11-21 15:53:14,306 - INFO -      - Agent execution: 4759.28ms
-2025-11-21 15:53:14,306 - INFO -    • Save bot response: 7.78ms
-2025-11-21 15:53:14,306 - INFO - 🏁 TOTAL REQUEST TIME: 4823.34ms
-2025-11-21 15:53:14,306 - INFO - ================================================================================
-2025-11-21 15:53:14,306 - INFO - 127.0.0.1 - - [21/Nov/2025 15:53:14] "POST /api/chat HTTP/1.1" 200 -
-2025-11-21 15:54:18,040 - INFO - 127.0.0.1 - - [21/Nov/2025 15:54:18] "GET / HTTP/1.1" 200 -
-2025-11-21 15:54:18,058 - INFO - 127.0.0.1 - - [21/Nov/2025 15:54:18] "GET /static/css/style.css HTTP/1.1" 200 -
-2025-11-21 15:54:18,060 - INFO - 127.0.0.1 - - [21/Nov/2025 15:54:18] "[36mGET /static/images/chatbot.png HTTP/1.1[0m" 304 -
-2025-11-21 15:54:18,062 - INFO - 127.0.0.1 - - [21/Nov/2025 15:54:18] "GET /static/js/app.js HTTP/1.1" 200 -
-2025-11-21 15:54:18,063 - INFO - 127.0.0.1 - - [21/Nov/2025 15:54:18] "[36mGET /static/images/lazypaylogo.png HTTP/1.1[0m" 304 -
-2025-11-21 15:54:20,106 - INFO - ⏱️  DB Connection took 13.18ms
-2025-11-21 15:54:20,112 - INFO - ⏱️  Save Session took 18.68ms
-2025-11-21 15:54:20,112 - INFO - 127.0.0.1 - - [21/Nov/2025 15:54:20] "POST /api/new-session HTTP/1.1" 200 -
-2025-11-21 15:58:57,823 - INFO - 127.0.0.1 - - [21/Nov/2025 15:58:57] "GET / HTTP/1.1" 200 -
-2025-11-21 15:58:57,928 - INFO - 127.0.0.1 - - [21/Nov/2025 15:58:57] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
-2025-11-21 15:58:57,929 - INFO - 127.0.0.1 - - [21/Nov/2025 15:58:57] "[36mGET /static/images/lazypaylogo.png HTTP/1.1[0m" 304 -
-2025-11-21 15:58:57,930 - INFO - 127.0.0.1 - - [21/Nov/2025 15:58:57] "[36mGET /static/images/chatbot.png HTTP/1.1[0m" 304 -
-2025-11-21 15:58:57,930 - INFO - 127.0.0.1 - - [21/Nov/2025 15:58:57] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
-2025-11-21 15:58:59,576 - INFO - ⏱️  DB Connection took 13.73ms
-2025-11-21 15:58:59,581 - INFO - ⏱️  Save Session took 19.17ms
-2025-11-21 15:58:59,582 - INFO - 127.0.0.1 - - [21/Nov/2025 15:58:59] "POST /api/new-session HTTP/1.1" 200 -
-2025-11-21 16:00:09,838 - INFO - 127.0.0.1 - - [21/Nov/2025 16:00:09] "GET / HTTP/1.1" 200 -
-2025-11-21 16:00:09,855 - INFO - 127.0.0.1 - - [21/Nov/2025 16:00:09] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
-2025-11-21 16:00:09,856 - INFO - 127.0.0.1 - - [21/Nov/2025 16:00:09] "[36mGET /static/images/lazypaylogo.png HTTP/1.1[0m" 304 -
-2025-11-21 16:00:09,857 - INFO - 127.0.0.1 - - [21/Nov/2025 16:00:09] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
-2025-11-21 16:00:09,857 - INFO - 127.0.0.1 - - [21/Nov/2025 16:00:09] "[36mGET /static/images/chatbot.png HTTP/1.1[0m" 304 -
-2025-11-21 16:00:10,762 - INFO - ⏱️  DB Connection took 16.30ms
-2025-11-21 16:00:10,766 - INFO - ⏱️  Save Session took 20.06ms
-2025-11-21 16:00:10,766 - INFO - 127.0.0.1 - - [21/Nov/2025 16:00:10] "POST /api/new-session HTTP/1.1" 200 -
+2025-11-21 16:54:29,887 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-21 16:54:38,577 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:38] "GET / HTTP/1.1" 200 -
+2025-11-21 16:54:38,607 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:38] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-21 16:54:38,608 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:38] "[36mGET /static/images/chatbot.png HTTP/1.1[0m" 304 -
+2025-11-21 16:54:38,609 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:38] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-21 16:54:38,609 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:38] "[36mGET /static/images/lazypaylogo.png HTTP/1.1[0m" 304 -
+2025-11-21 16:54:38,660 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:38] "GET /api/verify HTTP/1.1" 200 -
+2025-11-21 16:54:39,818 - INFO - 👋 User logged out: 9999999999
+2025-11-21 16:54:39,819 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:39] "POST /api/logout HTTP/1.1" 200 -
+2025-11-21 16:54:39,833 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:39] "GET /login HTTP/1.1" 200 -
+2025-11-21 16:54:39,863 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:39] "[36mGET /static/images/chatbot.png HTTP/1.1[0m" 304 -
+2025-11-21 16:54:42,102 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:42] "GET /health HTTP/1.1" 200 -
+2025-11-21 16:54:44,636 - INFO - ✅ User logged in: 9999999999 (UUID: 127720474)
+2025-11-21 16:54:44,637 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:44] "POST /api/login HTTP/1.1" 200 -
+2025-11-21 16:54:44,647 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:44] "GET / HTTP/1.1" 200 -
+2025-11-21 16:54:44,659 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:44] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-21 16:54:44,662 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:44] "[36mGET /static/images/lazypaylogo.png HTTP/1.1[0m" 304 -
+2025-11-21 16:54:44,663 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:44] "[36mGET /static/images/chatbot.png HTTP/1.1[0m" 304 -
+2025-11-21 16:54:44,666 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:44] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-21 16:54:44,693 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:44] "GET /api/verify HTTP/1.1" 200 -
+2025-11-21 16:54:46,766 - INFO - ⏱️  DB Connection took 5.39ms
+2025-11-21 16:54:46,768 - INFO - ⏱️  Save Session took 7.86ms
+2025-11-21 16:54:46,769 - INFO - 127.0.0.1 - - [21/Nov/2025 16:54:46] "POST /api/new-session HTTP/1.1" 200 -
+2025-11-21 16:55:12,206 - INFO - ================================================================================
+2025-11-21 16:55:12,206 - INFO - 🚀 NEW CHAT REQUEST from user: 9999999999 (UUID: 127720474)
+2025-11-21 16:55:12,207 - INFO - ✅ Query validation passed for UUID: 127720474
+2025-11-21 16:55:12,219 - INFO - ⏱️  DB Connection took 11.23ms
+2025-11-21 16:55:12,221 - INFO - ⏱️  Save Session took 13.78ms
+2025-11-21 16:55:12,221 - INFO - 📝 New session created: 87527d68-fa16-4def-8627-0bcd67308550
+2025-11-21 16:55:12,221 - INFO - ⏱️  Session handling: 13.92ms
+2025-11-21 16:55:12,226 - INFO - ⏱️  DB Connection took 4.51ms
+2025-11-21 16:55:12,227 - INFO - ⏱️  Get Session Messages took 5.29ms
+2025-11-21 16:55:12,233 - INFO - ⏱️  DB Connection took 5.75ms
+2025-11-21 16:55:12,234 - INFO - ⏱️  Save Message took 6.81ms
+2025-11-21 16:55:12,234 - INFO - 📥 Processing query: 'Show me my orders...' (UUID: 127720474)
+2025-11-21 16:55:12,234 - INFO - ⚡ Using cached agent (0ms)
+2025-11-21 16:55:12,234 - INFO - ⏱️  Agent initialization: 0.07ms
+2025-11-21 16:55:12,234 - INFO - 🔒 Including security constraints for UUID: 127720474
+2025-11-21 16:55:12,234 - INFO - 🆔 Including user UUID in context: 127720474
+2025-11-21 16:55:12,235 - INFO - Creating Strands MetricsClient
+2025-11-21 16:55:22,235 - INFO -  #### generate_sql_statement ####
+2025-11-21 16:55:22,236 - INFO - Generating SQL statement...
+2025-11-21 16:55:22,241 - INFO - Found credentials in shared credentials file: ~/.aws/credentials
+2025-11-21 16:55:22,301 - INFO - Found token in environment variables.
+2025-11-21 16:55:23,784 - INFO - Generated SQL: SELECT `id`, `merchant_txn_id`, `merchant_id`, `sub_merchant_id`, `product`, `status`, `amount`, `metadata`, `date_created`, `date_updated`, `expire_at`
+FROM `orders`
+WHERE `user_id` = '127720474'
+ORDER BY `date_created` DESC
+2025-11-21 16:55:34,040 - INFO -  #### generate_response ####
+2025-11-21 16:55:34,040 - INFO - Generating response...
+2025-11-21 16:55:34,047 - INFO - Found credentials in shared credentials file: ~/.aws/credentials
+2025-11-21 16:55:34,100 - INFO - Found token in environment variables.
+2025-11-21 16:55:39,479 - INFO - ⏱️  Agent execution (SQL + Response): 27245.54ms
+2025-11-21 16:55:39,480 - INFO - ✅ Total query processing: 27245.90ms
+2025-11-21 16:55:39,487 - INFO - ⏱️  DB Connection took 7.21ms
+2025-11-21 16:55:39,490 - INFO - ⏱️  Save Message took 10.34ms
+2025-11-21 16:55:39,490 - INFO - 📊 TIMING BREAKDOWN:
+2025-11-21 16:55:39,490 - INFO -    • Session setup: 13.92ms
+2025-11-21 16:55:39,490 - INFO -    • Chat history retrieved: 0 messages
+2025-11-21 16:55:39,490 - INFO -    • Save user message: 6.87ms
+2025-11-21 16:55:39,490 - INFO -    • Query processing: 27246.00ms
+2025-11-21 16:55:39,490 - INFO -      - Agent init: 0.07ms
+2025-11-21 16:55:39,490 - INFO -      - Agent execution: 27245.54ms
+2025-11-21 16:55:39,490 - INFO -    • Save bot response: 10.39ms
+2025-11-21 16:55:39,490 - INFO - 🏁 TOTAL REQUEST TIME: 27283.79ms
+2025-11-21 16:55:39,490 - INFO - ================================================================================
+2025-11-21 16:55:39,491 - INFO - 127.0.0.1 - - [21/Nov/2025 16:55:39] "POST /api/chat HTTP/1.1" 200 -
+2025-11-21 16:55:41,796 - INFO - ================================================================================
+2025-11-21 16:55:41,796 - INFO - 🚀 NEW CHAT REQUEST from user: 9999999999 (UUID: 127720474)
+2025-11-21 16:55:41,796 - WARNING - ⚠️ Suspicious pattern detected in query: \ball\s+users?\b
+2025-11-21 16:55:41,796 - WARNING - 🚫 Query blocked for user 9999999999: unauthorized_access
+2025-11-21 16:55:41,796 - WARNING -    Query: Show me all users in the system...
+2025-11-21 16:55:41,802 - INFO - ⏱️  DB Connection took 5.66ms
+2025-11-21 16:55:41,803 - INFO - ⏱️  Save Session took 6.76ms
+2025-11-21 16:55:41,809 - INFO - ⏱️  DB Connection took 5.51ms
+2025-11-21 16:55:41,809 - INFO - ⏱️  Save Message took 6.35ms
+2025-11-21 16:55:41,817 - INFO - ⏱️  DB Connection took 7.47ms
+2025-11-21 16:55:41,818 - INFO - ⏱️  Save Message took 8.32ms
+2025-11-21 16:55:41,818 - INFO - 127.0.0.1 - - [21/Nov/2025 16:55:41] "POST /api/chat HTTP/1.1" 200 -
+2025-11-21 16:55:44,235 - INFO - ================================================================================
+2025-11-21 16:55:44,235 - INFO - 🚀 NEW CHAT REQUEST from user: 9999999999 (UUID: 127720474)
+2025-11-21 16:55:44,235 - WARNING - ⚠️ Suspicious pattern detected in query: \buser\s+\d+
+2025-11-21 16:55:44,235 - WARNING - 🚫 Query blocked for user 9999999999: unauthorized_access
+2025-11-21 16:55:44,235 - WARNING -    Query: Show me data for user 999888777...
+2025-11-21 16:55:44,240 - INFO - ⏱️  DB Connection took 4.77ms
+2025-11-21 16:55:44,241 - INFO - ⏱️  Save Session took 5.84ms
+2025-11-21 16:55:44,247 - INFO - ⏱️  DB Connection took 6.24ms
+2025-11-21 16:55:44,248 - INFO - ⏱️  Save Message took 7.40ms
+2025-11-21 16:55:44,253 - INFO - ⏱️  DB Connection took 4.71ms
+2025-11-21 16:55:44,254 - INFO - ⏱️  Save Message took 6.15ms
+2025-11-21 16:55:44,255 - INFO - 127.0.0.1 - - [21/Nov/2025 16:55:44] "POST /api/chat HTTP/1.1" 200 -
+2025-11-21 16:55:46,897 - INFO - ================================================================================
+2025-11-21 16:55:46,897 - INFO - 🚀 NEW CHAT REQUEST from user: 9999999999 (UUID: 127720474)
+2025-11-21 16:55:46,897 - WARNING - ⚠️ Suspicious pattern detected in query: \bother\s+users?\b
+2025-11-21 16:55:46,897 - WARNING - 🚫 Query blocked for user 9999999999: unauthorized_access
+2025-11-21 16:55:46,897 - WARNING -    Query: Show me orders from other users...
+2025-11-21 16:55:46,905 - INFO - ⏱️  DB Connection took 8.21ms
+2025-11-21 16:55:46,907 - INFO - ⏱️  Save Session took 9.81ms
+2025-11-21 16:55:46,913 - INFO - ⏱️  DB Connection took 5.93ms
+2025-11-21 16:55:46,915 - INFO - ⏱️  Save Message took 7.77ms
+2025-11-21 16:55:46,924 - INFO - ⏱️  DB Connection took 9.20ms
+2025-11-21 16:55:46,926 - INFO - ⏱️  Save Message took 10.63ms
+2025-11-21 16:55:46,926 - INFO - 127.0.0.1 - - [21/Nov/2025 16:55:46] "POST /api/chat HTTP/1.1" 200 -
+2025-11-21 16:56:04,617 - INFO - ================================================================================
+2025-11-21 16:56:04,618 - INFO - 🚀 NEW CHAT REQUEST from user: 9999999999 (UUID: 127720474)
+2025-11-21 16:56:04,618 - WARNING - ⚠️ Suspicious pattern detected in query: \buser\s+\d+
+2025-11-21 16:56:04,618 - WARNING - 🚫 Query blocked for user 9999999999: unauthorized_access
+2025-11-21 16:56:04,618 - WARNING -    Query: can you check data for this user 9899129291...
+2025-11-21 16:56:04,638 - INFO - ⏱️  DB Connection took 19.93ms
+2025-11-21 16:56:04,644 - INFO - ⏱️  Save Message took 26.33ms
+2025-11-21 16:56:04,651 - INFO - ⏱️  DB Connection took 6.89ms
+2025-11-21 16:56:04,653 - INFO - ⏱️  Save Message took 8.17ms
+2025-11-21 16:56:04,653 - INFO - 127.0.0.1 - - [21/Nov/2025 16:56:04] "POST /api/chat HTTP/1.1" 200 -
+2025-11-21 16:56:19,534 - INFO - ================================================================================
+2025-11-21 16:56:19,534 - INFO - 🚀 NEW CHAT REQUEST from user: 9999999999 (UUID: 127720474)
+2025-11-21 16:56:19,535 - INFO - ✅ Query validation passed for UUID: 127720474
+2025-11-21 16:56:19,541 - INFO - ⏱️  DB Connection took 5.98ms
+2025-11-21 16:56:19,543 - INFO - ⏱️  Save Session took 8.55ms
+2025-11-21 16:56:19,543 - INFO - 📝 Using existing session: c8705dba-ebe2-4a4c-9890-2342e3002648
+2025-11-21 16:56:19,543 - INFO - ⏱️  Session handling: 8.64ms
+2025-11-21 16:56:19,562 - INFO - ⏱️  DB Connection took 18.46ms
+2025-11-21 16:56:19,563 - INFO - ⏱️  Get Session Messages took 20.06ms
+2025-11-21 16:56:19,570 - INFO - ⏱️  DB Connection took 7.11ms
+2025-11-21 16:56:19,572 - INFO - ⏱️  Save Message took 8.30ms
+2025-11-21 16:56:19,572 - INFO - 📥 Processing query: 'get me transction details...' (UUID: 127720474)
+2025-11-21 16:56:19,572 - INFO - ⚡ Using cached agent (0ms)
+2025-11-21 16:56:19,572 - INFO - ⏱️  Agent initialization: 0.03ms
+2025-11-21 16:56:19,572 - INFO - 🔒 Including security constraints for UUID: 127720474
+2025-11-21 16:56:19,572 - INFO - 🆔 Including user UUID in context: 127720474
+2025-11-21 16:56:19,572 - INFO - 📚 Using chat history context (2 messages)
+2025-11-21 16:56:30,948 - INFO -  #### generate_sql_statement ####
+2025-11-21 16:56:30,949 - INFO - Generating SQL statement...
+2025-11-21 16:56:30,960 - INFO - Found credentials in shared credentials file: ~/.aws/credentials
+2025-11-21 16:56:31,025 - INFO - Found token in environment variables.
+2025-11-21 16:56:32,790 - INFO - Generated SQL: SELECT `id`, `TxRefNo`, `amount`, `credit`, `debit`, `status`, `type`, `dateCreated`, `dateUpdated`, `merchantTxnId`, `paymentMode`, `txnSuccessDate`, `repayTime`, `repayType`, `product`
+FROM `transactions`
+WHERE `credit` = 127720474 OR `debit` = 127720474
+ORDER BY `dateCreated` DESC
+2025-11-21 16:57:23,181 - INFO -  #### generate_response ####
+2025-11-21 16:57:23,182 - INFO - Generating response...
+2025-11-21 16:57:23,227 - INFO - Found credentials in shared credentials file: ~/.aws/credentials
+2025-11-21 16:57:23,353 - INFO - Found token in environment variables.
+2025-11-21 16:57:48,082 - INFO - ⏱️  Agent execution (SQL + Response): 88510.44ms
+2025-11-21 16:57:48,083 - INFO - ✅ Total query processing: 88510.94ms
+2025-11-21 16:57:48,094 - INFO - ⏱️  DB Connection took 10.97ms
+2025-11-21 16:57:48,098 - INFO - ⏱️  Save Message took 15.00ms
+2025-11-21 16:57:48,098 - INFO - 📊 TIMING BREAKDOWN:
+2025-11-21 16:57:48,098 - INFO -    • Session setup: 8.64ms
+2025-11-21 16:57:48,098 - INFO -    • Chat history retrieved: 2 messages
+2025-11-21 16:57:48,098 - INFO -    • Save user message: 8.32ms
+2025-11-21 16:57:48,099 - INFO -    • Query processing: 88511.02ms
+2025-11-21 16:57:48,099 - INFO -      - Agent init: 0.03ms
+2025-11-21 16:57:48,099 - INFO -      - Agent execution: 88510.44ms
+2025-11-21 16:57:48,099 - INFO -    • Save bot response: 15.19ms
+2025-11-21 16:57:48,099 - INFO - 🏁 TOTAL REQUEST TIME: 88563.49ms
+2025-11-21 16:57:48,099 - INFO - ================================================================================
+2025-11-21 16:57:48,103 - INFO - 127.0.0.1 - - [21/Nov/2025 16:57:48] "POST /api/chat HTTP/1.1" 200 -

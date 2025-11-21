@@ -13,9 +13,14 @@
         <header class="header">
             <img src="{{ url_for('static', filename='images/lazypaylogo.png') }}" alt="LazyPay Logo" class="header-logo-img">
             <h1 class="header-title">LazyPay Assistant</h1>
-            <button class="btn-icon" id="newChatBtn" onclick="location.reload()" style="display: none;">
-                <i class="fas fa-plus"></i>
-            </button>
+            <div class="header-actions">
+                <button class="btn-icon" id="newChatBtn" onclick="location.reload()" style="display: none;" title="New Chat">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button class="btn-icon" onclick="logout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
         </header>
 
         <!-- Main Content -->

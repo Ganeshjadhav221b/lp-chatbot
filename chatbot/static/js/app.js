@@ -1,6 +1,7 @@
 // LazyPay Assistant - Frontend JavaScript
 let sessionId = null;
 let currentMode = 'chat'; // 'chat' or 'voice'
+let authToken = null;
 
 // DOM Elements
 const welcomeScreen = document.getElementById('welcomeScreen');
@@ -14,8 +15,54 @@ const newChatBtn = document.getElementById('newChatBtn');
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
+    // Check authentication
+    authToken = localStorage.getItem('token');
+    if (!authToken) {
+        window.location.href = '/login';
+        return;
+    }
+    
+    // Verify token
+    verifyAuth();
     setupEventListeners();
 });
+
+// Verify authentication
+async function verifyAuth() {
+    try {
+        const response = await fetch('/api/verify', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${authToken}`
+            },
+            credentials: 'include'
+        });
+        
+        if (!response.ok) {
+            // Token invalid, redirect to login
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    } catch (error) {
+        console.error('Auth verification error:', error);
+    }
+}
+
+// Logout function
+function logout() {
+    fetch('/api/logout', {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${authToken}`
+        },
+        credentials: 'include'
+    }).then(() => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+    });
+}
 
 function setupEventListeners() {
     // Send message on button click
@@ -92,8 +139,10 @@ async function sendMessage() {
     fetch('/api/chat', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
         },
+        credentials: 'include',
         body: JSON.stringify({
             message: message,
             session_id: sessionId
