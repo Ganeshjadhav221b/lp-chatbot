@@ -1,0 +1,27 @@
+# Core dependencies
+strands-agents>=0.1.0
+strands-agents-tools>=0.1.0
+mcp>=0.9.0
+
+# AWS Bedrock dependencies
+boto3>=1.28.0
+botocore>=1.31.0
+
+# Confluence API
+atlassian-python-api>=3.41.0
+requests>=2.31.0
+
+# Vector Database
+chromadb>=0.4.22
+sentence-transformers>=2.2.2
+
+# Document Processing
+beautifulsoup4>=4.12.0
+html2text>=2020.1.16
+markdownify>=0.11.6
+
+# Utilities
+python-dotenv>=1.0.0
+tenacity>=8.2.3
+
+

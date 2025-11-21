@@ -1,0 +1,23 @@
+{
+    "command": "python3",
+    "args": [
+        "server.py"
+    ],
+    "env": {
+        "CONFLUENCE_URL": "https://your-company.atlassian.net",
+        "CONFLUENCE_USERNAME": "your-email@company.com",
+        "CONFLUENCE_API_TOKEN": "your_confluence_api_token_here",
+        "CONFLUENCE_SPACES": "SPACE1,SPACE2",
+        "AWS_REGION": "ap-south-1",
+        "BEDROCK_EMBEDDING_MODEL": "amazon.titan-embed-text-v2:0",
+        "BEDROCK_LLM_MODEL": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+        "VECTOR_DB_PATH": "./vector_db",
+        "VECTOR_COLLECTION_NAME": "confluence_docs",
+        "CHUNK_SIZE": "1000",
+        "CHUNK_OVERLAP": "200",
+        "TOP_K_RESULTS": "5",
+        "SIMILARITY_THRESHOLD": "0.7"
+    }
+}
+
+

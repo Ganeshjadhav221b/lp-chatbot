@@ -1,0 +1,6 @@
+# Test with the actual BNPL page
+https://payufin.atlassian.net/wiki/spaces/ALPHA/pages/1998290973/Core+BNPL+KT
+
+# Add more URLs below (one per line)
+
+
