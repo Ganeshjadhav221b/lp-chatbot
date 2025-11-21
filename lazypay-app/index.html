@@ -13,7 +13,7 @@
         <!-- Header -->
         <header class="header">
             <div class="logo">
-                <img src="assets/lazypay-logo.svg" alt="LazyPay" class="logo-img">
+                <img src="assets/lazypaylogo.png" alt="LazyPay" class="logo-img">
                 <span>LAZYPAY</span>
             </div>
             <button class="help-btn" onclick="showPage('help')">
@@ -233,7 +233,7 @@
         <div class="chat-header">
             <div class="chat-header-left">
                 <div class="chat-avatar">
-                    <i class="fas fa-robot"></i>
+                    <img src="assets/chat%20bot.png" alt="Bot" class="chat-header-avatar-img">
                 </div>
                 <div class="chat-header-info">
                     <div class="chat-title">LazyPay Assistant</div>
@@ -322,10 +322,12 @@
     </div>
     
     <!-- Floating Chat Button -->
-    <button class="chat-float-btn" id="chatFloatBtn" onclick="toggleChat()">
-        <i class="fas fa-comments"></i>
+    <div class="chat-float-wrapper">
+        <button class="chat-float-btn" id="chatFloatBtn" onclick="toggleChat()">
+            <img src="assets/chat%20bot.png" alt="Chat" class="float-btn-img">
+        </button>
         <span class="chat-badge">1</span>
-    </button>
+    </div>
 
     <script src="script.js"></script>
 </body>

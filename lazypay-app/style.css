@@ -666,13 +666,20 @@ body {
 }
 
 /* Chat Widget Styles */
-.chat-float-btn {
+.chat-float-wrapper {
     position: fixed;
     bottom: 100px;
     right: 50%;
     transform: translateX(calc(215px - 30px));
     width: 60px;
     height: 60px;
+    z-index: 999;
+}
+
+.chat-float-btn {
+    position: relative;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     background: linear-gradient(135deg, #8B1538 0%, #A855F7 100%);
     color: white;
@@ -681,29 +688,42 @@ body {
     cursor: pointer;
     box-shadow: 0 4px 20px rgba(139, 21, 56, 0.4);
     transition: all 0.3s;
-    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
 }
 
-.chat-float-btn:hover {
+.chat-float-wrapper:hover .chat-float-btn {
     transform: scale(1.1);
     box-shadow: 0 6px 25px rgba(139, 21, 56, 0.5);
 }
 
+.float-btn-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+}
+
 .chat-badge {
     position: absolute;
-    top: -2px;
-    right: -2px;
+    top: -8px;
+    right: -8px;
     background: #EF4444;
     color: white;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    font-size: 12px;
+    font-size: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 600;
     border: 2px solid white;
+    z-index: 1;
 }
 
 .chat-widget {
@@ -767,6 +787,13 @@ body {
     justify-content: center;
     font-size: 20px;
     flex-shrink: 0;
+}
+
+.chat-header-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
 }
 
 .chat-header-info {
@@ -944,6 +971,13 @@ body {
 .user-message .message-avatar {
     background: #E5E7EB;
     color: #666;
+}
+
+.bot-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
 }
 
 .message-content {
@@ -1224,11 +1258,15 @@ body {
         max-width: 100%;
     }
     
-    .chat-float-btn {
+    .chat-float-wrapper {
         right: 20px;
         left: auto;
         bottom: 100px;
         transform: none;
+    }
+    
+    .chat-float-wrapper:hover .chat-float-btn {
+        transform: scale(1.1);
     }
 }
 
@@ -1239,9 +1277,13 @@ body {
         transform: translateX(calc(215px - 190px));
     }
     
-    .chat-float-btn {
+    .chat-float-wrapper {
         right: 50%;
         transform: translateX(calc(215px - 30px));
+    }
+    
+    .chat-float-wrapper:hover .chat-float-btn {
+        transform: scale(1.1);
     }
 }
 
@@ -1252,9 +1294,13 @@ body {
         transform: none;
     }
     
-    .chat-float-btn {
+    .chat-float-wrapper {
         right: calc(50% - 215px + 20px);
         transform: none;
+    }
+    
+    .chat-float-wrapper:hover .chat-float-btn {
+        transform: scale(1.1);
     }
 }
 

@@ -27,14 +27,16 @@ let currentMessages = [];
 
 function toggleChat() {
     const chatWidget = document.getElementById('chatWidget');
-    const chatFloatBtn = document.getElementById('chatFloatBtn');
+    const chatFloatWrapper = document.querySelector('.chat-float-wrapper');
     const chatBadge = document.querySelector('.chat-badge');
     
     chatOpen = !chatOpen;
     
     if (chatOpen) {
         chatWidget.classList.add('active');
-        chatFloatBtn.style.display = 'none';
+        if (chatFloatWrapper) {
+            chatFloatWrapper.style.display = 'none';
+        }
         if (chatBadge) {
             chatBadge.style.display = 'none';
         }
@@ -48,7 +50,9 @@ function toggleChat() {
         }, 300);
     } else {
         chatWidget.classList.remove('active');
-        chatFloatBtn.style.display = 'flex';
+        if (chatFloatWrapper) {
+            chatFloatWrapper.style.display = 'block';
+        }
         
         // Save current chat if there are messages
         if (currentMessages.length > 0) {
@@ -150,7 +154,7 @@ function addMessage(text, type) {
     messageDiv.className = `message ${type}-message`;
     
     const avatar = type === 'bot' 
-        ? '<div class="message-avatar"><i class="fas fa-robot"></i></div>'
+        ? '<div class="message-avatar"><img src="assets/chat%20bot.png" alt="Bot" class="bot-avatar-img"></div>'
         : '<div class="message-avatar"><i class="fas fa-user"></i></div>';
     
     messageDiv.innerHTML = `
@@ -171,7 +175,7 @@ function showTypingIndicator() {
     typingDiv.className = 'message bot-message';
     typingDiv.id = 'typingIndicator';
     typingDiv.innerHTML = `
-        <div class="message-avatar"><i class="fas fa-robot"></i></div>
+        <div class="message-avatar"><img src="assets/chat%20bot.png" alt="Bot" class="bot-avatar-img"></div>
         <div class="message-content">
             <div class="typing-indicator">
                 <div class="typing-dot"></div>
@@ -323,7 +327,7 @@ function restoreChatSession(sessionId) {
         messageDiv.className = `message ${msg.type}-message`;
         
         const avatar = msg.type === 'bot' 
-            ? '<div class="message-avatar"><i class="fas fa-robot"></i></div>'
+            ? '<div class="message-avatar"><img src="assets/chat%20bot.png" alt="Bot" class="bot-avatar-img"></div>'
             : '<div class="message-avatar"><i class="fas fa-user"></i></div>';
         
         messageDiv.innerHTML = `
@@ -370,7 +374,7 @@ function startNewChat() {
     messagesContainer.innerHTML = `
         <div class="message bot-message">
             <div class="message-avatar">
-                <i class="fas fa-robot"></i>
+                <img src="assets/chat%20bot.png" alt="Bot" class="bot-avatar-img">
             </div>
             <div class="message-content">
                 <div class="message-text">
