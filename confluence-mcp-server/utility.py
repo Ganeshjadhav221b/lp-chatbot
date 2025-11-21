@@ -95,22 +95,25 @@ class Utility:
         Returns:
             List of text chunks
         """
-        if not text:
+        if not text or not text.strip():
             return []
         
         chunks = []
         start = 0
         text_length = len(text)
+        max_iterations = text_length // (chunk_size - overlap) + 10  # Safety limit
+        iteration = 0
         
-        while start < text_length:
-            end = start + chunk_size
+        while start < text_length and iteration < max_iterations:
+            iteration += 1
+            end = min(start + chunk_size, text_length)
             
             # Find the last sentence boundary within the chunk
             if end < text_length:
                 # Look for sentence endings
                 for delimiter in ['. ', '.\n', '! ', '!\n', '? ', '?\n']:
                     last_delimiter = text.rfind(delimiter, start, end)
-                    if last_delimiter != -1:
+                    if last_delimiter != -1 and last_delimiter > start:
                         end = last_delimiter + 1
                         break
             
@@ -119,7 +122,18 @@ class Utility:
                 chunks.append(chunk)
             
             # Move start position with overlap
-            start = end - overlap if end < text_length else text_length
+            # Ensure we make progress
+            if end >= text_length:
+                break
+            
+            new_start = max(start + 1, end - overlap)  # Ensure we always advance at least 1 char
+            if new_start <= start:  # Safety check to prevent infinite loop
+                new_start = start + chunk_size // 2
+            
+            start = new_start
+        
+        if iteration >= max_iterations:
+            self.logger.warning(f"Chunk_text hit max iterations ({max_iterations}), stopping early")
         
         return chunks
     

@@ -31,7 +31,19 @@ from embeddings import BedrockEmbeddings
 from utility import Utility
 
 # Configure logging
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(levelname)s:%(name)s:%(message)s',
+    handlers=[
+        logging.StreamHandler()
+    ]
+)
+# Force immediate flush of log messages
+for handler in logging.root.handlers:
+    handler.setLevel(logging.INFO)
+    if hasattr(handler, 'stream'):
+        handler.stream.flush()
+
 logger = logging.getLogger("confluence-mcp-server")
 
 # Initialize utility
@@ -133,12 +145,13 @@ def read_index_pages_file(file_path: str) -> List[str]:
         return urls
 
 
-def index_pages_from_urls(page_urls: List[str]) -> Dict[str, Any]:
+def index_pages_from_urls(page_urls: List[str], force_reindex: bool = False) -> Dict[str, Any]:
     """
     Index pages from a list of URLs into the vector store.
     
     Args:
         page_urls: List of Confluence page URLs
+        force_reindex: If True, re-index even if already indexed (default: False)
         
     Returns:
         Dictionary with indexing results
@@ -178,51 +191,88 @@ def index_pages_from_urls(page_urls: List[str]) -> Dict[str, Any]:
             "message": "No valid page IDs found in URLs"
         }
     
-    logger.info(f"Indexing {len(extracted_ids)} pages from index_pages.txt")
+    logger.info(f"Indexing {len(extracted_ids)} pages from index_pages.txt (force_reindex={force_reindex})")
     
     # Process each page
     total_chunks = 0
     indexed_pages = []
     failed_pages = []
+    skipped_pages = []
     
     for idx, page_id in enumerate(extracted_ids, 1):
         try:
             logger.info(f"Processing page {idx}/{len(extracted_ids)}: {page_id}")
             
-            # Check if page is already indexed
-            logger.debug(f"Checking if page {page_id} is already indexed...")
-            existing = vector_store.collection.get(
-                where={"page_id": page_id}
-            )
-            if existing['ids']:
-                logger.info(f"Page {page_id} already indexed, skipping...")
-                continue
+            # Check if page is already indexed (only if not forcing reindex)
+            if not force_reindex:
+                logger.debug(f"Checking if page {page_id} is already indexed...")
+                try:
+                    existing = vector_store.collection.get(
+                        where={"page_id": page_id}
+                    )
+                    if existing and existing.get('ids'):
+                        logger.info(f"✓ Page {page_id} already indexed, skipping...")
+                        skipped_pages.append(page_id)
+                        continue
+                except Exception as e:
+                    logger.warning(f"Error checking if page {page_id} exists: {e}")
+                    # Continue to index if check fails
             
             # Get page from Confluence
-            logger.info(f"Fetching page {page_id} from Confluence...")
+            logger.info(f"  → Fetching page {page_id} from Confluence...")
             page = confluence_client.get_page_by_id(page_id)
             
             if not page:
-                logger.warning(f"Page {page_id} not found in Confluence")
+                logger.warning(f"  ✗ Page {page_id} not found in Confluence")
                 failed_pages.append({"page_id": page_id, "error": "Page not found"})
                 continue
             
-            logger.info(f"Processing content for page '{page.get('title', 'Unknown')}'...")
+            page_title = page.get('title', 'Unknown')
+            logger.info(f"  ✓ Fetched '{page_title}'")
+            logger.info(f"  → Processing content...")
             
             # Clean HTML content
-            clean_content = utility.clean_html(page['content'])
-            
-            # Chunk the content
-            chunks = utility.chunk_text(clean_content, CHUNK_SIZE, CHUNK_OVERLAP)
-            
-            if not chunks:
-                logger.warning(f"No chunks created for page {page_id}")
-                failed_pages.append({"page_id": page_id, "error": "No content to index"})
+            try:
+                clean_content = utility.clean_html(page['content'])
+                logger.info(f"  ✓ Cleaned HTML ({len(clean_content)} chars)")
+            except Exception as e:
+                logger.error(f"  ✗ Failed to clean HTML: {e}")
+                failed_pages.append({"page_id": page_id, "error": f"HTML cleaning failed: {e}"})
                 continue
             
-            logger.info(f"Generating embeddings for {len(chunks)} chunks...")
+            # Chunk the content
+            try:
+                logger.info(f"  → Chunking text (size={CHUNK_SIZE}, overlap={CHUNK_OVERLAP})...")
+                import sys
+                sys.stdout.flush()
+                sys.stderr.flush()
+                
+                chunks = utility.chunk_text(clean_content, CHUNK_SIZE, CHUNK_OVERLAP)
+                
+                if not chunks:
+                    logger.warning(f"  ✗ No chunks created for page {page_id}")
+                    failed_pages.append({"page_id": page_id, "error": "No content to index"})
+                    continue
+                
+                logger.info(f"  ✓ Created {len(chunks)} chunks")
+                sys.stdout.flush()
+                sys.stderr.flush()
+            except Exception as e:
+                logger.error(f"  ✗ Failed to chunk text: {e}")
+                import traceback
+                logger.error(f"  Traceback: {traceback.format_exc()}")
+                failed_pages.append({"page_id": page_id, "error": f"Text chunking failed: {e}"})
+                continue
+            logger.info(f"  → Generating embeddings (this may take 10-30 seconds)...")
+            
             # Generate embeddings
-            embeddings = embeddings_client.embed_batch(chunks)
+            try:
+                embeddings = embeddings_client.embed_batch(chunks)
+                logger.info(f"  ✓ Generated {len(embeddings)} embeddings")
+            except Exception as e:
+                logger.error(f"  ✗ Failed to generate embeddings: {e}")
+                failed_pages.append({"page_id": page_id, "error": f"Embedding generation failed: {e}"})
+                continue
             
             # Prepare metadata
             metadatas = [
@@ -242,13 +292,19 @@ def index_pages_from_urls(page_urls: List[str]) -> Dict[str, Any]:
             ids = [f"{page['page_id']}_chunk_{i}" for i in range(len(chunks))]
             
             # Add to vector store
-            logger.info(f"Adding {len(chunks)} chunks to vector store...")
-            vector_store.add_documents(
-                documents=chunks,
-                embeddings=embeddings,
-                metadatas=metadatas,
-                ids=ids
-            )
+            logger.info(f"  → Adding {len(chunks)} chunks to vector store...")
+            try:
+                vector_store.add_documents(
+                    documents=chunks,
+                    embeddings=embeddings,
+                    metadatas=metadatas,
+                    ids=ids
+                )
+                logger.info(f"  ✓ Added to vector store")
+            except Exception as e:
+                logger.error(f"  ✗ Failed to add to vector store: {e}")
+                failed_pages.append({"page_id": page_id, "error": f"Vector store addition failed: {e}"})
+                continue
             
             total_chunks += len(chunks)
             indexed_pages.append({
@@ -257,7 +313,8 @@ def index_pages_from_urls(page_urls: List[str]) -> Dict[str, Any]:
                 "chunks": len(chunks)
             })
             
-            logger.info(f"✓ Indexed page '{page['title']}' ({len(chunks)} chunks)")
+            logger.info(f"✅ Successfully indexed '{page['title']}' ({len(chunks)} chunks)")
+            logger.info("")  # Empty line for readability
             
         except Exception as e:
             logger.error(f"✗ Error indexing page {page_id}: {e}")
@@ -266,8 +323,10 @@ def index_pages_from_urls(page_urls: List[str]) -> Dict[str, Any]:
     result = {
         "success": True,
         "pages_indexed": len(indexed_pages),
+        "pages_skipped": len(skipped_pages),
         "total_chunks": total_chunks,
         "indexed_pages": indexed_pages,
+        "skipped_pages": skipped_pages if skipped_pages else None,
         "failed_pages": failed_pages if failed_pages else None
     }
     
@@ -275,18 +334,22 @@ def index_pages_from_urls(page_urls: List[str]) -> Dict[str, Any]:
     logger.info("=" * 60)
     logger.info("INDEXING SUMMARY")
     logger.info("=" * 60)
-    logger.info(f"Total pages indexed: {len(indexed_pages)}")
+    logger.info(f"Total pages processed: {len(extracted_ids)}")
+    logger.info(f"Pages newly indexed: {len(indexed_pages)}")
+    logger.info(f"Pages skipped (already indexed): {len(skipped_pages)}")
+    logger.info(f"Pages failed: {len(failed_pages)}")
     logger.info(f"Total chunks created: {total_chunks}")
     if indexed_pages:
-        logger.info("Indexed pages:")
+        logger.info("Newly indexed pages:")
         for page in indexed_pages:
-            logger.info(f"  - {page['title']} (ID: {page['page_id']}, {page['chunks']} chunks)")
+            logger.info(f"  ✓ {page['title']} (ID: {page['page_id']}, {page['chunks']} chunks)")
     if failed_pages:
-        logger.warning(f"Failed pages: {len(failed_pages)}")
+        logger.warning(f"Failed pages:")
         for failed in failed_pages:
-            logger.warning(f"  - Page {failed['page_id']}: {failed['error']}")
+            logger.warning(f"  ✗ Page {failed['page_id']}: {failed['error']}")
     logger.info("=" * 60)
     logger.info("Indexing complete! Vector DB is ready for queries.")
+    logger.info("=" * 60)
     
     return result
 
@@ -821,8 +884,13 @@ async def handle_call_tool(name: str, arguments: dict | None) -> list[TextConten
         }))]
 
 
-def load_confluence_docs_on_startup():
-    """Load Confluence docs from index_pages.txt synchronously on startup."""
+def load_confluence_docs_on_startup(force_reindex: bool = None):
+    """
+    Load Confluence docs from index_pages.txt synchronously on startup.
+    
+    Args:
+        force_reindex: If True, always re-index. If False, skip existing. If None (default), auto-detect based on vector store state.
+    """
     logger.info("=" * 60)
     logger.info("STARTUP: Loading Confluence docs from index_pages.txt")
     logger.info("=" * 60)
@@ -835,14 +903,34 @@ def load_confluence_docs_on_startup():
     page_urls = read_index_pages_file(index_file_path)
     if page_urls:
         logger.info(f"Found {len(page_urls)} URLs to index")
+        
+        # Auto-detect if we should force reindex (if vector store is empty)
+        if force_reindex is None:
+            try:
+                stats = vector_store.get_stats()
+                total_docs = stats.get('total_documents', 0)
+                if total_docs == 0:
+                    logger.info("Vector store is empty - will index all pages")
+                    force_reindex = True
+                else:
+                    logger.info(f"Vector store has {total_docs} documents - will skip already indexed pages")
+                    force_reindex = False
+            except Exception as e:
+                logger.warning(f"Could not get vector store stats: {e}, defaulting to force_reindex=False")
+                force_reindex = False
+        
         try:
-            logger.info("Starting synchronous indexing process...")
-            index_result = index_pages_from_urls(page_urls)
+            logger.info(f"Starting synchronous indexing process (force_reindex={force_reindex})...")
+            index_result = index_pages_from_urls(page_urls, force_reindex=force_reindex)
             if index_result.get("success"):
                 pages_count = index_result.get('pages_indexed', 0)
+                skipped_count = index_result.get('pages_skipped', 0)
                 chunks_count = index_result.get('total_chunks', 0)
                 logger.info("=" * 60)
-                logger.info(f"✅ STARTUP INDEXING COMPLETED: {pages_count} pages, {chunks_count} chunks")
+                logger.info(f"✅ STARTUP INDEXING COMPLETED")
+                logger.info(f"   Pages indexed: {pages_count}")
+                logger.info(f"   Pages skipped: {skipped_count}")
+                logger.info(f"   Total chunks: {chunks_count}")
                 logger.info("=" * 60)
             else:
                 logger.warning("=" * 60)
