@@ -1,0 +1,21 @@
+{
+    "command": "python3",
+    "args": [
+        "server.py"
+    ],
+    "env": {
+        "CONFLUENCE_URL": "https://payufin.atlassian.net",
+        "CONFLUENCE_USERNAME": "",
+        "CONFLUENCE_API_TOKEN": "",
+        "CONFLUENCE_SPACES": "ALPHA",
+        "AWS_REGION": "ap-south-1",
+        "BEDROCK_EMBEDDING_MODEL": "amazon.titan-embed-text-v2:0",
+        "BEDROCK_LLM_MODEL": "apac.anthropic.claude-sonnet-4-20250514-v1:0",
+        "VECTOR_DB_PATH": "./vector_db",
+        "VECTOR_COLLECTION_NAME": "confluence_docs",
+        "CHUNK_SIZE": "800",
+        "CHUNK_OVERLAP": "150",
+        "TOP_K_RESULTS": "3",
+        "SIMILARITY_THRESHOLD": "0.7"
+    }
+}

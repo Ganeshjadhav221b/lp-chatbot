@@ -50,7 +50,6 @@ vector_db/
 Thumbs.db
 
 # Credentials (IMPORTANT!)
-mcp.json
 *.pem
 *.key
 
