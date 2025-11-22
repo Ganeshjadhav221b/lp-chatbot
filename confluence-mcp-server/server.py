@@ -588,12 +588,25 @@ async def handle_call_tool(name: str, arguments: dict | None) -> list[TextConten
             if not query_embedding:
                 return [TextContent(type="text", text=json.dumps({"error": "Failed to generate query embedding"}))]
             
-            # Search vector store only
+            # Check if query looks like a technical term (error code, constant, etc.)
+            # Examples: LP_PER_TXN_MAX_LIMIT, LP_NEW_USER_BLOCKED, etc.
+            is_technical_term = bool(re.match(r'^[A-Z_][A-Z0-9_]+$', query.strip()))
+            
+            # Prepare filters
             where_filter = {"space_key": space_key} if space_key else None
+            where_document_filter = None
+            
+            # For technical terms or error codes, add keyword filter for exact matching
+            if is_technical_term:
+                where_document_filter = {"$contains": query.strip()}
+                logger.info(f"Using hybrid search (vector + keyword) for technical term: {query}")
+            
+            # Search vector store with optional keyword filter
             results = vector_store.query(
                 query_embedding=query_embedding,
                 n_results=top_k,
-                where=where_filter
+                where=where_filter,
+                where_document=where_document_filter
             )
             
             # Format results
